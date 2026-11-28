@@ -11,10 +11,12 @@ const token = async (user) => {
 
 exports.login = async (req, res) => {
   const { name, password } = req.body;
+  if (typeof name !== "string" || typeof password !== "string")
+    return res.status(400).json({ error: "Name and password are required" });
   try {
     const myUser = await User.findOne({ name }).select('+password');
     if (!myUser || !(await myUser.isCorrectPassword(password)))
-      return res.status(404).json("Invalid username or password");
+      return res.status(401).json({ error: "Invalid username or password" });
     if (myUser.isBlocked) return res.status(403).json({ error: 'Account is blocked' });
     const accessToken = await token(myUser);
     res.status(200).json({ message: "Logged in", token: accessToken });

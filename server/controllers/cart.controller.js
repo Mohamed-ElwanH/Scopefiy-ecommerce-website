@@ -86,7 +86,7 @@ const mongoose = require("mongoose");
       if (!cart) return res.status(404).json({ error: "Cart not found" });
 
       const product = await Product.findById(productId);
-      if (!product) return res.status(404).json({ error: "Product not found" });
+      if (!product || product.isDeleted || !product.isActive) return res.status(404).json({ error: "Product not found" });
 
       const item = cart.items.find((i) => i.product.toString() === productId);
       if (!item)

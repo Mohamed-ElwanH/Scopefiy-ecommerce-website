@@ -7,3 +7,5 @@
 - H2 (POST /api/user, /api/user/admin): now 400 when name missing/empty or password < 8 chars, 409 when name already taken. Register form should enforce min password length 8 and show 409 message.
 - L3 (POST /api/order): "Cart is empty" is now 409 {error} (was 400 {message}); out-of-stock and unavailable-product errors are now 409 (was 500). Frontend must stop expecting the old 400 {message} shape for empty cart and handle 409 business errors without redirecting to /login.
 - L7 (GET /api/reports/sales): invalid startDate/endDate query values now return 400 (previously silently empty report); endDate is inclusive of the whole day.
+- L2 (POST /api/auth/login): invalid credentials now return 401 {error: "Invalid username or password"} (was 404 with a bare string body); missing/non-string name or password returns 400. Frontend must check for 401 instead of 404 and read the error from the object.
+- M6 (POST /api/product): now 400 "Price must be a non-negative number" for missing/invalid/negative price and 400 for missing/invalid/nonexistent category. Admin product form should surface these and validate price client-side.

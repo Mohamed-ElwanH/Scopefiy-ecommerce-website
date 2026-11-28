@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const Product = require("../models/product.model");
+const Category = require("../models/category.model");
 const Cart = require("../models/cart.model");
 const PRODUCT_FIELDS = [
   "name",
@@ -17,6 +18,14 @@ const PRODUCT_FIELDS = [
 exports.createProduct = async (req, res, next) => {
   try {
     const { name, desc, price, stock, category, subCategory, slug } = req.body;
+    const priceNum = Number(price);
+    if (price === undefined || !Number.isFinite(priceNum) || priceNum < 0)
+      return res.status(400).json({ error: "Price must be a non-negative number" });
+    if (!category || !mongoose.Types.ObjectId.isValid(category))
+      return res.status(400).json({ error: "Valid category is required" });
+    const categoryDoc = await Category.findById(category);
+    if (!categoryDoc)
+      return res.status(400).json({ error: "Category does not exist" });
     // if (!req.files || req.files.length === 0)
     //   return res.status(400).json({ error: "At least one image required" });
 
