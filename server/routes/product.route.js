@@ -26,6 +26,12 @@ router.post(
   upload.array("images"),
   createProduct,
 );
-router.put("/:id", authenticate, authorize("admin"), updateProduct);
+router.put(
+  "/:id",
+  authenticate,
+  authorize("admin"),
+  upload.array("images"),
+  updateProduct,
+);
 router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
 module.exports = router;

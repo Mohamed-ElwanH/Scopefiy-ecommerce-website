@@ -24,7 +24,7 @@ exports.createProduct = async (req, res, next) => {
     if (!category || !mongoose.Types.ObjectId.isValid(category))
       return res.status(400).json({ error: "Valid category is required" });
     const categoryDoc = await Category.findById(category);
-    if (!categoryDoc)
+    if (!categoryDoc || categoryDoc.isDeleted || !categoryDoc.isActive)
       return res.status(400).json({ error: "Category does not exist" });
     // if (!req.files || req.files.length === 0)
     //   return res.status(400).json({ error: "At least one image required" });
@@ -51,9 +51,15 @@ exports.createProduct = async (req, res, next) => {
 exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const body = req.body || {};
     const updates = {};
     for (const key of PRODUCT_FIELDS)
-      if (req.body[key] !== undefined) updates[key] = req.body[key];
+      if (body[key] !== undefined) updates[key] = body[key];
+    if (updates.price !== undefined) {
+      const priceNum = Number(updates.price);
+      if (!Number.isFinite(priceNum) || priceNum < 0)
+        return res.status(400).json({ error: "Price must be a non-negative number" });
+    }
     const old = await Product.findById(id);
     if (!old) return res.status(404).json({ error: "Product not found" });
 
