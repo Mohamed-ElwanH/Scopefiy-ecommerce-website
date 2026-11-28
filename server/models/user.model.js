@@ -5,6 +5,8 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      unique: true,
+      trim: true,
     },
     //optional: the app identifies accounts by username (name), not email
     email: { type: String, unique: true, sparse: true },

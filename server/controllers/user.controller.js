@@ -11,6 +11,13 @@ exports.getAllUsers =  async (req, res) => {
 exports.createUser = (role)=>{return async (req, res, next) => {
     const {name, email, password, gender} = req.body;
     try {
+      if (typeof name !== "string" || name.trim() === "")
+        return res.status(400).json({ error: "Name is required" });
+      if (typeof password !== "string" || password.length < 8)
+        return res.status(400).json({ error: "Password must be at least 8 characters" });
+      const existing = await User.findOne({ name });
+      if (existing)
+        return res.status(409).json({ error: "Name already taken" });
       const myUser = await User.create({name, email, password, role, gender});
       res.status(201).json({message:'user created',data:myUser});
     } catch (e) {
