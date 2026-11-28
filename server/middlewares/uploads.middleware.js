@@ -5,7 +5,9 @@ const fileFilter = (req, file, cb) => {
     const extension = path.extname(file.originalname).toLowerCase();
     const allowed = ['.png', '.jpg', '.jpeg']
     if (!allowed.includes(extension)) {
-        return cb(new Error('Only Images allowed'), false) //giving the callback function an error instead of null 
+        const err = new Error('Only Images allowed')
+        err.status = 400
+        return cb(err, false) //giving the callback function an error instead of null
     }
     cb(null,true); //true means pass to the next step
 } 

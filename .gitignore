@@ -106,3 +106,4 @@ requests.http
 *.pid.lock
 .cache/
 .eslintcache
+fix*.diff

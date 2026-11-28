@@ -38,9 +38,15 @@ app.use("/api/testimonial", testimonialRoute);
 app.use("/api/reports", reportsRoute);
 //global JSON error handler
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
   let status = err.status || 500;
-  if (err.code === 11000) status = 409;
-  else if (err.name === "ValidationError" || err.name === "CastError") status = 400;
+  if (err.code === 11000)
+    return res
+      .status(409)
+      .json({ error: `Duplicate value for ${Object.keys(err.keyPattern || { "": 1 }).join(", ")}` });
+  else if (err.name === "ValidationError") status = 400;
+  else if (err.name === "CastError")
+    return res.status(400).json({ error: `Invalid ${err.path}` });
   else if (err instanceof multer.MulterError)
     status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
   res.status(status).json({ error: err.message });
