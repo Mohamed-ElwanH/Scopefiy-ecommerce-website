@@ -25,8 +25,25 @@ exports.updateCategory = async (req, res, next) => {
 };
 exports.getAllCategories = async (req, res) => {
   try {
-    const allCategories = await Category.find();
+    const allCategories = await Category.find({ isDeleted: false, isActive: true });
     res.status(200).json({ message: "Categories list", data: allCategories });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+};
+exports.getAllCategoriesAdmin = async (req, res) => {
+  try {
+    const allCategories = await Category.find();
+    res.status(200).json({ message: "All categories (admin)", data: allCategories });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+};
+exports.getCategoryByIdAdmin = async (req, res) => {
+  try {
+    const category = await Category.findById(req.params.id);
+    if (!category) return res.status(404).json({ error: "Category not found" });
+    res.status(200).json({ message: "Get category by id (admin)", data: category });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -36,7 +53,7 @@ exports.getCategoryBySlug = async (req, res)=>{
     if(!slug) 
         return res.status(400).json({error: 'Slug param required'})
     try{
-        const category = await Category.findOne({slug});
+        const category = await Category.findOne({ slug, isDeleted: false, isActive: true });
         res.status(200).json({message:`Get category by slug: ${slug}`, data: category});
 
     }catch(e){

@@ -1,6 +1,8 @@
 const express = require("express");
 const {
   getAllSubCategories,
+  getAllSubCategoriesAdmin,
+  getSubCategoryByIdAdmin,
   getSubCategoryBySlug,
   createSubCategory,
   updateSubCategory,
@@ -10,6 +12,8 @@ const { authenticate } = require("../middlewares/auth.middlewares");
 const { authorize } = require("../middlewares/role.middlewares");
 const router = express.Router();
 
+router.get("/all", authenticate, authorize("admin"), getAllSubCategoriesAdmin);
+router.get("/id/:id", authenticate, authorize("admin"), getSubCategoryByIdAdmin);
 router.get("/", getAllSubCategories);
 router.get("/:slug", getSubCategoryBySlug);
 router.post("/", authenticate, authorize("admin"), createSubCategory);

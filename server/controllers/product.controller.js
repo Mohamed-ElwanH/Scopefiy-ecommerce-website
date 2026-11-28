@@ -60,8 +60,25 @@ exports.updateProduct = async (req, res, next) => {
 };
 exports.getAllProducts = async (req, res) => {
   try {
-    const allProducts = await Product.find();
+    const allProducts = await Product.find({ isDeleted: false, isActive: true });
     res.status(200).json({ message: "Products list:", data: allProducts });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+};
+exports.getAllProductsAdmin = async (req, res) => {
+  try {
+    const allProducts = await Product.find();
+    res.status(200).json({ message: "All products (admin)", data: allProducts });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+};
+exports.getProductByIdAdmin = async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) return res.status(404).json({ error: "Product not found" });
+    res.status(200).json({ message: "Get product by id (admin)", data: product });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }

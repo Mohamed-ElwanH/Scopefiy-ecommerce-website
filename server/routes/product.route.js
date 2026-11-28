@@ -2,6 +2,8 @@ const express = require("express");
 const { authenticate } = require("../middlewares/auth.middlewares");
 const {
   getAllProducts,
+  getAllProductsAdmin,
+  getProductByIdAdmin,
   getProductById,
   getProductBySlug,
   createProduct,
@@ -12,6 +14,8 @@ const { authorize } = require("../middlewares/role.middlewares");
 const { upload } = require("../middlewares/uploads.middleware");
 const router = express.Router();
 
+router.get("/all", authenticate, authorize("admin"), getAllProductsAdmin);
+router.get("/id/:id", authenticate, authorize("admin"), getProductByIdAdmin);
 router.get("/", getAllProducts);
 router.get("/:id", getProductById);
 router.get("/:slug", getProductBySlug);
