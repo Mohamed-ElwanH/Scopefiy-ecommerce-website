@@ -2,6 +2,22 @@ const Order = require("../models/order.model");
 const Cart = require("../models/cart.model");
 const mongoose = require("mongoose");
 const Product = require("../models/product.model");
+const ORDER_STATUSES = [
+  "pending",
+  "in progress",
+  "shipped",
+  "received",
+  "canceled by user",
+  "canceled by admin",
+  "rejected",
+  "refunded",
+];
+const TERMINAL_STATUSES = [
+  "canceled by user",
+  "canceled by admin",
+  "rejected",
+  "refunded",
+];
 exports.createOrder = async (req, res) => {
   const session = await mongoose.startSession();
   session.startTransaction();
@@ -88,14 +104,39 @@ exports.cancelOrder = async (req, res) => {
     const orderId = req.body.id;
     const order = await Order.findById(orderId);
     if (!order) return res.status(404).json({ error: "Order not found" });
-    if (order.status === "pending" || order.status === "in progress") {
-          if (userId.toString() === order.user.toString()) {
-            order.status = "canceled by user";
-        await order.save();
-        res.status(200).json({ message: "Order cancelled", data: order });
-      } else
-        res.status(403).json({ error: "Not authorized to cancel this order" });
-    } else res.status(409).json({ error: "Cannot cancel order once shipped" });
+    if (order.user.toString() !== userId.toString())
+      return res.status(403).json({ error: "Not authorized to cancel this order" });
+    if (!["pending", "in progress"].includes(order.status))
+      return res.status(409).json({ error: "Cannot cancel order once shipped" });
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    try {
+      const updated = await Order.findOneAndUpdate(
+        { _id: orderId, status: { $in: ["pending", "in progress"] } },
+        { status: "canceled by user" },
+        { new: true, session },
+      );
+      if (!updated) {
+        await session.abortTransaction();
+        session.endSession();
+        return res.status(409).json({ error: "Cannot cancel order once shipped" });
+      }
+      for (const item of order.products) {
+        await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { stock: item.quantity } },
+          { session },
+        );
+      }
+      await session.commitTransaction();
+      session.endSession();
+      res.status(200).json({ message: "Order cancelled", data: updated });
+    } catch (e) {
+      await session.abortTransaction();
+      session.endSession();
+      throw e;
+    }
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
@@ -104,13 +145,47 @@ exports.updateOrderStatus = async (req, res) => {
   try {
     const orderId = req.params.id;
     const { status } = req.body;
-    const order = await Order.findByIdAndUpdate(
-      orderId,
-      { status },
-      { new: true, runValidators: true },
-    );
+    if (!ORDER_STATUSES.includes(status))
+      return res.status(400).json({ error: "Invalid status" });
+    const order = await Order.findById(orderId);
     if (!order) return res.status(404).json({ error: "Order not found" });
-    res.status(200).json({ message: "Status updated", data: order.status });
+
+    const wasTerminal = TERMINAL_STATUSES.includes(order.status);
+    const willBeTerminal = TERMINAL_STATUSES.includes(status);
+    if (wasTerminal && !willBeTerminal)
+      return res.status(409).json({ error: "Cannot reopen a finalized order" });
+
+    const restoresStock =
+      !wasTerminal &&
+      willBeTerminal &&
+      ["pending", "in progress"].includes(order.status);
+
+    if (!restoresStock) {
+      order.status = status;
+      await order.save();
+      return res.status(200).json({ message: "Status updated", data: order.status });
+    }
+
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    try {
+      for (const item of order.products) {
+        await Product.findByIdAndUpdate(
+          item.productId,
+          { $inc: { stock: item.quantity } },
+          { session },
+        );
+      }
+      order.status = status;
+      await order.save({ session });
+      await session.commitTransaction();
+      session.endSession();
+      res.status(200).json({ message: "Status updated", data: order.status });
+    } catch (e) {
+      await session.abortTransaction();
+      session.endSession();
+      throw e;
+    }
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
