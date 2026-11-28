@@ -12,8 +12,19 @@ exports.getSalesReport = async (req, res) => {
     };
     if (startDate || endDate) {
       matchStage.createdAt = {};
-      if (startDate) matchStage.createdAt.$gte = new Date(startDate);
-      if (endDate) matchStage.createdAt.$lte = new Date(endDate);
+      if (startDate) {
+        const start = new Date(startDate);
+        if (isNaN(start.getTime()))
+          return res.status(400).json({ error: "Invalid startDate" });
+        matchStage.createdAt.$gte = start;
+      }
+      if (endDate) {
+        const end = new Date(endDate);
+        if (isNaN(end.getTime()))
+          return res.status(400).json({ error: "Invalid endDate" });
+        end.setHours(23, 59, 59, 999);
+        matchStage.createdAt.$lte = end;
+      }
     }
 
     const summary = await Order.aggregate([

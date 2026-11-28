@@ -6,3 +6,4 @@
 - H3 (server/controllers/cart.controller.js): cart endpoints now return 400 for non-integer/<1 quantity and 409 "Not enough stock" when cart total exceeds stock; mergeGuestCart silently skips invalid/unavailable lines and clamps to stock. Frontend should surface 400/409 messages.
 - H2 (POST /api/user, /api/user/admin): now 400 when name missing/empty or password < 8 chars, 409 when name already taken. Register form should enforce min password length 8 and show 409 message.
 - L3 (POST /api/order): "Cart is empty" is now 409 {error} (was 400 {message}); out-of-stock and unavailable-product errors are now 409 (was 500). Frontend must stop expecting the old 400 {message} shape for empty cart and handle 409 business errors without redirecting to /login.
+- L7 (GET /api/reports/sales): invalid startDate/endDate query values now return 400 (previously silently empty report); endDate is inclusive of the whole day.
