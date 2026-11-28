@@ -1,5 +1,6 @@
 const Cart = require("../models/cart.model");
 const Product = require("../models/product.model");
+const mongoose = require("mongoose");
   exports.getCart = async (req, res) => {
     try {
       const userId = req.user._id;
@@ -21,16 +22,20 @@ const Product = require("../models/product.model");
       const { productId, quantity } = req.body;
       const product = await Product.findById(productId);
       if (!product || product.isDeleted || !product.isActive) return res.status(404).json({ error: "Product not found" });
-      if (quantity < 1) return res.status(400).json({ error: "Quantity must be at least 1" });
+      const qty = Number(quantity);
+      if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ error: "Quantity must be an integer of at least 1" });
       let cart = await Cart.findOne({ user: userId });
       if (!cart) cart = new Cart({ user: userId, items: [] });
 
       const existingProduct = cart.items.find(
         (i) => i.product.toString() === productId,
       );
-      if (existingProduct) existingProduct.quantity += quantity;
+      const cartTotal = (existingProduct ? existingProduct.quantity : 0) + qty;
+      if (cartTotal > product.stock)
+        return res.status(409).json({ error: "Not enough stock" });
+      if (existingProduct) existingProduct.quantity += qty;
       else
-        cart.items.push({ product: productId, quantity, price: product.price });
+        cart.items.push({ product: productId, quantity: qty, price: product.price });
 
       await cart.save();
       res.status(200).json({ message: "Item added", data: cart });
@@ -42,11 +47,16 @@ const Product = require("../models/product.model");
     try {
       const userId = req.user._id;
       const { productId, quantity } = req.body;
+      const qty = Number(quantity);
+      if (!Number.isInteger(qty) || qty < 1) return res.status(400).json({ error: "Quantity must be an integer of at least 1" });
       let cart = await Cart.findOne({ user: userId });
       if (!cart) return res.status(404).json({ error: "Cart not found" });
       let item = cart.items.find((i) => i.product.toString() === productId);
       if (!item) return res.status(404).json({ error: "Item not found" });
-      item.quantity = quantity;
+      const product = await Product.findById(productId);
+      if (!product) return res.status(404).json({ error: "Product not found" });
+      if (qty > product.stock) return res.status(409).json({ error: "Not enough stock" });
+      item.quantity = qty;
       await cart.save();
       res.status(200).json({ message: "Item quantity updated" });
     } catch (e) {
@@ -92,23 +102,31 @@ const Product = require("../models/product.model");
     }
   };
   exports.mergeGuestCart = async (req, res) => {
-    const guestItems = Array.isArray(req.body.items) ? req.body.items : [];
-    let cart = await Cart.findOne({ user: req.user._id });
-    if (!cart) cart = new Cart({ user: req.user._id, items: [] });
-    for (const gi of guestItems) {
-      const product = await Product.findById(gi.productId);
-      if (!product || product.isDeleted || !product.isActive) continue;
-      const qty = Math.max(1, parseInt(gi.quantity) || 1);
-      const existing = cart.items.find((i) => i.product.equals(product._id));
-      if (existing) existing.quantity += qty;
-      else
-        cart.items.push({
-          product: product._id,
-          quantity: qty,
-          price: product.price,
-          isPriceChanged: gi.price != null && gi.price !== product.price,
-        });
+    try {
+      const guestItems = Array.isArray(req.body.items) ? req.body.items : [];
+      let cart = await Cart.findOne({ user: req.user._id });
+      if (!cart) cart = new Cart({ user: req.user._id, items: [] });
+      for (const gi of guestItems) {
+        if (!gi || !mongoose.Types.ObjectId.isValid(gi.productId)) continue;
+        const product = await Product.findById(gi.productId);
+        if (!product || product.isDeleted || !product.isActive || product.stock < 1) continue;
+        const qty = Math.max(1, parseInt(gi.quantity) || 1);
+        const existing = cart.items.find((i) => i.product.equals(product._id));
+        const remaining = product.stock - (existing ? existing.quantity : 0);
+        if (remaining < 1) continue;
+        const clamped = Math.min(qty, remaining);
+        if (existing) existing.quantity += clamped;
+        else
+          cart.items.push({
+            product: product._id,
+            quantity: clamped,
+            price: product.price,
+            isPriceChanged: gi.price != null && gi.price !== product.price,
+          });
+      }
+      await cart.save();
+      res.status(200).json({ message: "Cart merged", data: cart });
+    } catch (e) {
+      res.status(500).json({ error: e.message });
     }
-    await cart.save();
-    res.status(200).json({ message: "Cart merged", data: cart });
   };
