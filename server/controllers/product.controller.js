@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Product = require("../models/product.model");
 const Cart = require("../models/cart.model");
-exports.createProduct = async (req, res) => {
+exports.createProduct = async (req, res, next) => {
   try {
     const { name, desc, price, stock, category, subCategory, slug } = req.body;
     // if (!req.files || req.files.length === 0)
@@ -23,10 +23,10 @@ exports.createProduct = async (req, res) => {
     });
     res.status(200).json({ message: "Product created", data: newProduct });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
-exports.updateProduct = async (req, res) => {
+exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
     const updates = req.body;
@@ -55,7 +55,7 @@ exports.updateProduct = async (req, res) => {
 
     res.status(200).json({ message: "Product updated", data: updatedProduct });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
 exports.getAllProducts = async (req, res) => {

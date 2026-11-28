@@ -1,15 +1,15 @@
 const SubCategory = require("../models/subCategory.models")
 
-exports.createSubCategory = async (req, res) => {
+exports.createSubCategory = async (req, res, next) => {
   try {
     const { name, slug, category } = req.body;
     const newSubCategory = await SubCategory.create({ name, slug, category });
     res.status(200).json({ message: "SubCategory created", data: newSubCategory });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
-exports.updateSubCategory = async (req, res) => {
+exports.updateSubCategory = async (req, res, next) => {
   const { id } = req.params;
   const updates = req.body;
   try {
@@ -20,7 +20,7 @@ exports.updateSubCategory = async (req, res) => {
     if (!updatedSubCategory) return res.status(404).json("SubCategory not found");
        res.status(200).json({ message: "SubCategory updated", data: updatedSubCategory });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
 exports.getAllSubCategories = async (req, res) => {

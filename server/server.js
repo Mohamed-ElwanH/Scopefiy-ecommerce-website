@@ -2,6 +2,7 @@ require("dotenv").config();
 
 const express = require("express");
 const path = require("path");
+const multer = require("multer");
 const connectDB = require("./config/db.config.js");
 const cors = require("cors");
 const app = express();
@@ -35,6 +36,15 @@ app.use("/api/cart", cartRoute);
 app.use("/api/order", orderRoute);
 app.use("/api/testimonial", testimonialRoute);
 app.use("/api/reports", reportsRoute);
+//global JSON error handler
+app.use((err, req, res, next) => {
+  let status = err.status || 500;
+  if (err.code === 11000) status = 409;
+  else if (err.name === "ValidationError" || err.name === "CastError") status = 400;
+  else if (err instanceof multer.MulterError)
+    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+  res.status(status).json({ error: err.message });
+});
 //listen
 const PORT = process.env.PORT;
 app.listen(PORT, (_) => console.log(`Server started at port: ${PORT}`));

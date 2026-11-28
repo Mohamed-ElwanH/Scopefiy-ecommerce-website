@@ -1,129 +1,292 @@
-diff --git a/server/controllers/order.controller.js b/server/controllers/order.controller.js
-index 52add22..33a1594 100644
---- a/server/controllers/order.controller.js
-+++ b/server/controllers/order.controller.js
-@@ -2,6 +2,22 @@ const Order = require("../models/order.model");
- const Cart = require("../models/cart.model");
+diff --git a/FRONTEND_TODO.md b/FRONTEND_TODO.md
+index d8ee4bf..ac547fe 100644
+--- a/FRONTEND_TODO.md
++++ b/FRONTEND_TODO.md
+@@ -1,3 +1,4 @@
+ # FRONTEND_TODO
+ 
+ - H1 (server/controllers/order.controller.js): updateOrderStatus now returns 400 for invalid status, 409 when reopening a finalized order; cancelOrder unchanged success shape but may 409. If frontend branches on 500/409 for these, adjust.
++- M2+M3 (server/server.js): global JSON error handler added. Duplicates now 409 (was 500), validation/cast errors 400 (was 500), oversized upload 413. Error shape stays {error}; frontend that treats 400/409/413 differently from 500 must be checked.
+diff --git a/fix.diff b/fix.diff
+index ff2763d..e69de29 100644
+--- a/fix.diff
++++ b/fix.diff
+@@ -1,129 +0,0 @@
+-diff --git a/server/controllers/order.controller.js b/server/controllers/order.controller.js
+-index 52add22..33a1594 100644
+---- a/server/controllers/order.controller.js
+-+++ b/server/controllers/order.controller.js
+-@@ -2,6 +2,22 @@ const Order = require("../models/order.model");
+- const Cart = require("../models/cart.model");
+- const mongoose = require("mongoose");
+- const Product = require("../models/product.model");
+-+const ORDER_STATUSES = [
+-+  "pending",
+-+  "in progress",
+-+  "shipped",
+-+  "received",
+-+  "canceled by user",
+-+  "canceled by admin",
+-+  "rejected",
+-+  "refunded",
+-+];
+-+const TERMINAL_STATUSES = [
+-+  "canceled by user",
+-+  "canceled by admin",
+-+  "rejected",
+-+  "refunded",
+-+];
+- exports.createOrder = async (req, res) => {
+-   const session = await mongoose.startSession();
+-   session.startTransaction();
+-@@ -88,14 +104,39 @@ exports.cancelOrder = async (req, res) => {
+-     const orderId = req.body.id;
+-     const order = await Order.findById(orderId);
+-     if (!order) return res.status(404).json({ error: "Order not found" });
+--    if (order.status === "pending" || order.status === "in progress") {
+--          if (userId.toString() === order.user.toString()) {
+--            order.status = "canceled by user";
+--        await order.save();
+--        res.status(200).json({ message: "Order cancelled", data: order });
+--      } else
+--        res.status(403).json({ error: "Not authorized to cancel this order" });
+--    } else res.status(409).json({ error: "Cannot cancel order once shipped" });
+-+    if (order.user.toString() !== userId.toString())
+-+      return res.status(403).json({ error: "Not authorized to cancel this order" });
+-+    if (!["pending", "in progress"].includes(order.status))
+-+      return res.status(409).json({ error: "Cannot cancel order once shipped" });
+-+
+-+    const session = await mongoose.startSession();
+-+    session.startTransaction();
+-+    try {
+-+      const updated = await Order.findOneAndUpdate(
+-+        { _id: orderId, status: { $in: ["pending", "in progress"] } },
+-+        { status: "canceled by user" },
+-+        { new: true, session },
+-+      );
+-+      if (!updated) {
+-+        await session.abortTransaction();
+-+        session.endSession();
+-+        return res.status(409).json({ error: "Cannot cancel order once shipped" });
+-+      }
+-+      for (const item of order.products) {
+-+        await Product.findByIdAndUpdate(
+-+          item.productId,
+-+          { $inc: { stock: item.quantity } },
+-+          { session },
+-+        );
+-+      }
+-+      await session.commitTransaction();
+-+      session.endSession();
+-+      res.status(200).json({ message: "Order cancelled", data: updated });
+-+    } catch (e) {
+-+      await session.abortTransaction();
+-+      session.endSession();
+-+      throw e;
+-+    }
+-   } catch (e) {
+-     res.status(500).json({ error: e.message });
+-   }
+-@@ -104,13 +145,47 @@ exports.updateOrderStatus = async (req, res) => {
+-   try {
+-     const orderId = req.params.id;
+-     const { status } = req.body;
+--    const order = await Order.findByIdAndUpdate(
+--      orderId,
+--      { status },
+--      { new: true, runValidators: true },
+--    );
+-+    if (!ORDER_STATUSES.includes(status))
+-+      return res.status(400).json({ error: "Invalid status" });
+-+    const order = await Order.findById(orderId);
+-     if (!order) return res.status(404).json({ error: "Order not found" });
+--    res.status(200).json({ message: "Status updated", data: order.status });
+-+
+-+    const wasTerminal = TERMINAL_STATUSES.includes(order.status);
+-+    const willBeTerminal = TERMINAL_STATUSES.includes(status);
+-+    if (wasTerminal && !willBeTerminal)
+-+      return res.status(409).json({ error: "Cannot reopen a finalized order" });
+-+
+-+    const restoresStock =
+-+      !wasTerminal &&
+-+      willBeTerminal &&
+-+      ["pending", "in progress"].includes(order.status);
+-+
+-+    if (!restoresStock) {
+-+      order.status = status;
+-+      await order.save();
+-+      return res.status(200).json({ message: "Status updated", data: order.status });
+-+    }
+-+
+-+    const session = await mongoose.startSession();
+-+    session.startTransaction();
+-+    try {
+-+      for (const item of order.products) {
+-+        await Product.findByIdAndUpdate(
+-+          item.productId,
+-+          { $inc: { stock: item.quantity } },
+-+          { session },
+-+        );
+-+      }
+-+      order.status = status;
+-+      await order.save({ session });
+-+      await session.commitTransaction();
+-+      session.endSession();
+-+      res.status(200).json({ message: "Status updated", data: order.status });
+-+    } catch (e) {
+-+      await session.abortTransaction();
+-+      session.endSession();
+-+      throw e;
+-+    }
+-   } catch (e) {
+-     res.status(500).json({ error: e.message });
+-   }
+diff --git a/server/controllers/category.controller.js b/server/controllers/category.controller.js
+index 609192f..6652265 100644
+--- a/server/controllers/category.controller.js
++++ b/server/controllers/category.controller.js
+@@ -1,15 +1,15 @@
+ const Category = require("../models/category.model");
+ 
+-exports.createCategory = async (req, res) => {
++exports.createCategory = async (req, res, next) => {
+   try {
+     const { name, slug } = req.body;
+     const newCategory = await Category.create({ name, slug });
+     res.status(200).json({ message: "Category created", data: newCategory });
+   } catch (e) {
+-    res.status(500).json({ error: e.message });
++    next(e);
+   }
+ };
+-exports.updateCategory = async (req, res) => {
++exports.updateCategory = async (req, res, next) => {
+   const { id } = req.params;
+   const updates = req.body;
+   try {
+@@ -20,7 +20,7 @@ exports.updateCategory = async (req, res) => {
+     if (!updatedCategory) return res.status(404).json("Category not found");
+        res.status(200).json({ message: "Category updated", data: updatedCategory });
+   } catch (e) {
+-    res.status(500).json({ error: e.message });
++    next(e);
+   }
+ };
+ exports.getAllCategories = async (req, res) => {
+diff --git a/server/controllers/product.controller.js b/server/controllers/product.controller.js
+index 9210df4..d4499da 100644
+--- a/server/controllers/product.controller.js
++++ b/server/controllers/product.controller.js
+@@ -1,7 +1,7 @@
  const mongoose = require("mongoose");
  const Product = require("../models/product.model");
-+const ORDER_STATUSES = [
-+  "pending",
-+  "in progress",
-+  "shipped",
-+  "received",
-+  "canceled by user",
-+  "canceled by admin",
-+  "rejected",
-+  "refunded",
-+];
-+const TERMINAL_STATUSES = [
-+  "canceled by user",
-+  "canceled by admin",
-+  "rejected",
-+  "refunded",
-+];
- exports.createOrder = async (req, res) => {
-   const session = await mongoose.startSession();
-   session.startTransaction();
-@@ -88,14 +104,39 @@ exports.cancelOrder = async (req, res) => {
-     const orderId = req.body.id;
-     const order = await Order.findById(orderId);
-     if (!order) return res.status(404).json({ error: "Order not found" });
--    if (order.status === "pending" || order.status === "in progress") {
--          if (userId.toString() === order.user.toString()) {
--            order.status = "canceled by user";
--        await order.save();
--        res.status(200).json({ message: "Order cancelled", data: order });
--      } else
--        res.status(403).json({ error: "Not authorized to cancel this order" });
--    } else res.status(409).json({ error: "Cannot cancel order once shipped" });
-+    if (order.user.toString() !== userId.toString())
-+      return res.status(403).json({ error: "Not authorized to cancel this order" });
-+    if (!["pending", "in progress"].includes(order.status))
-+      return res.status(409).json({ error: "Cannot cancel order once shipped" });
-+
-+    const session = await mongoose.startSession();
-+    session.startTransaction();
-+    try {
-+      const updated = await Order.findOneAndUpdate(
-+        { _id: orderId, status: { $in: ["pending", "in progress"] } },
-+        { status: "canceled by user" },
-+        { new: true, session },
-+      );
-+      if (!updated) {
-+        await session.abortTransaction();
-+        session.endSession();
-+        return res.status(409).json({ error: "Cannot cancel order once shipped" });
-+      }
-+      for (const item of order.products) {
-+        await Product.findByIdAndUpdate(
-+          item.productId,
-+          { $inc: { stock: item.quantity } },
-+          { session },
-+        );
-+      }
-+      await session.commitTransaction();
-+      session.endSession();
-+      res.status(200).json({ message: "Order cancelled", data: updated });
-+    } catch (e) {
-+      await session.abortTransaction();
-+      session.endSession();
-+      throw e;
-+    }
-   } catch (e) {
-     res.status(500).json({ error: e.message });
-   }
-@@ -104,13 +145,47 @@ exports.updateOrderStatus = async (req, res) => {
+ const Cart = require("../models/cart.model");
+-exports.createProduct = async (req, res) => {
++exports.createProduct = async (req, res, next) => {
    try {
-     const orderId = req.params.id;
-     const { status } = req.body;
--    const order = await Order.findByIdAndUpdate(
--      orderId,
--      { status },
--      { new: true, runValidators: true },
--    );
-+    if (!ORDER_STATUSES.includes(status))
-+      return res.status(400).json({ error: "Invalid status" });
-+    const order = await Order.findById(orderId);
-     if (!order) return res.status(404).json({ error: "Order not found" });
--    res.status(200).json({ message: "Status updated", data: order.status });
-+
-+    const wasTerminal = TERMINAL_STATUSES.includes(order.status);
-+    const willBeTerminal = TERMINAL_STATUSES.includes(status);
-+    if (wasTerminal && !willBeTerminal)
-+      return res.status(409).json({ error: "Cannot reopen a finalized order" });
-+
-+    const restoresStock =
-+      !wasTerminal &&
-+      willBeTerminal &&
-+      ["pending", "in progress"].includes(order.status);
-+
-+    if (!restoresStock) {
-+      order.status = status;
-+      await order.save();
-+      return res.status(200).json({ message: "Status updated", data: order.status });
-+    }
-+
-+    const session = await mongoose.startSession();
-+    session.startTransaction();
-+    try {
-+      for (const item of order.products) {
-+        await Product.findByIdAndUpdate(
-+          item.productId,
-+          { $inc: { stock: item.quantity } },
-+          { session },
-+        );
-+      }
-+      order.status = status;
-+      await order.save({ session });
-+      await session.commitTransaction();
-+      session.endSession();
-+      res.status(200).json({ message: "Status updated", data: order.status });
-+    } catch (e) {
-+      await session.abortTransaction();
-+      session.endSession();
-+      throw e;
-+    }
+     const { name, desc, price, stock, category, subCategory, slug } = req.body;
+     // if (!req.files || req.files.length === 0)
+@@ -23,10 +23,10 @@ exports.createProduct = async (req, res) => {
+     });
+     res.status(200).json({ message: "Product created", data: newProduct });
    } catch (e) {
-     res.status(500).json({ error: e.message });
+-    res.status(500).json({ error: e.message });
++    next(e);
    }
+ };
+-exports.updateProduct = async (req, res) => {
++exports.updateProduct = async (req, res, next) => {
+   try {
+     const { id } = req.params;
+     const updates = req.body;
+@@ -55,7 +55,7 @@ exports.updateProduct = async (req, res) => {
+ 
+     res.status(200).json({ message: "Product updated", data: updatedProduct });
+   } catch (e) {
+-    res.status(500).json({ error: e.message });
++    next(e);
+   }
+ };
+ exports.getAllProducts = async (req, res) => {
+diff --git a/server/controllers/subCategory.controller.js b/server/controllers/subCategory.controller.js
+index bead5fe..c238b82 100644
+--- a/server/controllers/subCategory.controller.js
++++ b/server/controllers/subCategory.controller.js
+@@ -1,15 +1,15 @@
+ const SubCategory = require("../models/subCategory.models")
+ 
+-exports.createSubCategory = async (req, res) => {
++exports.createSubCategory = async (req, res, next) => {
+   try {
+     const { name, slug, category } = req.body;
+     const newSubCategory = await SubCategory.create({ name, slug, category });
+     res.status(200).json({ message: "SubCategory created", data: newSubCategory });
+   } catch (e) {
+-    res.status(500).json({ error: e.message });
++    next(e);
+   }
+ };
+-exports.updateSubCategory = async (req, res) => {
++exports.updateSubCategory = async (req, res, next) => {
+   const { id } = req.params;
+   const updates = req.body;
+   try {
+@@ -20,7 +20,7 @@ exports.updateSubCategory = async (req, res) => {
+     if (!updatedSubCategory) return res.status(404).json("SubCategory not found");
+        res.status(200).json({ message: "SubCategory updated", data: updatedSubCategory });
+   } catch (e) {
+-    res.status(500).json({ error: e.message });
++    next(e);
+   }
+ };
+ exports.getAllSubCategories = async (req, res) => {
+diff --git a/server/controllers/user.controller.js b/server/controllers/user.controller.js
+index 074d821..c79a09f 100644
+--- a/server/controllers/user.controller.js
++++ b/server/controllers/user.controller.js
+@@ -8,10 +8,14 @@ exports.getAllUsers =  async (req, res) => {
+     res.status(500).json({error: e.message})
+   }
+ }
+-exports.createUser = (role)=>{return async (req, res) => {
++exports.createUser = (role)=>{return async (req, res, next) => {
+     const {name, email, password, gender} = req.body;
+-    const myUser = await User.create({name, email, password, role, gender});
+-    res.status(201).json({message:'user created',data:myUser});
++    try {
++      const myUser = await User.create({name, email, password, role, gender});
++      res.status(201).json({message:'user created',data:myUser});
++    } catch (e) {
++      next(e);
++    }
+ }}
+ 
+ // user.controller.js additions
+diff --git a/server/server.js b/server/server.js
+index b5f6f3f..3e48ccf 100644
+--- a/server/server.js
++++ b/server/server.js
+@@ -2,6 +2,7 @@ require("dotenv").config();
+ 
+ const express = require("express");
+ const path = require("path");
++const multer = require("multer");
+ const connectDB = require("./config/db.config.js");
+ const cors = require("cors");
+ const app = express();
+@@ -35,6 +36,15 @@ app.use("/api/cart", cartRoute);
+ app.use("/api/order", orderRoute);
+ app.use("/api/testimonial", testimonialRoute);
+ app.use("/api/reports", reportsRoute);
++//global JSON error handler
++app.use((err, req, res, next) => {
++  let status = err.status || 500;
++  if (err.code === 11000) status = 409;
++  else if (err.name === "ValidationError" || err.name === "CastError") status = 400;
++  else if (err instanceof multer.MulterError)
++    status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
++  res.status(status).json({ error: err.message });
++});
+ //listen
+ const PORT = process.env.PORT;
+ app.listen(PORT, (_) => console.log(`Server started at port: ${PORT}`));

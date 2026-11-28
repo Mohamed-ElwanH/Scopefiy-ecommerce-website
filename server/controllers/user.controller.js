@@ -8,10 +8,14 @@ exports.getAllUsers =  async (req, res) => {
     res.status(500).json({error: e.message})
   }
 }
-exports.createUser = (role)=>{return async (req, res) => {
+exports.createUser = (role)=>{return async (req, res, next) => {
     const {name, email, password, gender} = req.body;
-    const myUser = await User.create({name, email, password, role, gender});
-    res.status(201).json({message:'user created',data:myUser});
+    try {
+      const myUser = await User.create({name, email, password, role, gender});
+      res.status(201).json({message:'user created',data:myUser});
+    } catch (e) {
+      next(e);
+    }
 }}
 
 // user.controller.js additions

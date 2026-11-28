@@ -1,15 +1,15 @@
 const Category = require("../models/category.model");
 
-exports.createCategory = async (req, res) => {
+exports.createCategory = async (req, res, next) => {
   try {
     const { name, slug } = req.body;
     const newCategory = await Category.create({ name, slug });
     res.status(200).json({ message: "Category created", data: newCategory });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
-exports.updateCategory = async (req, res) => {
+exports.updateCategory = async (req, res, next) => {
   const { id } = req.params;
   const updates = req.body;
   try {
@@ -20,7 +20,7 @@ exports.updateCategory = async (req, res) => {
     if (!updatedCategory) return res.status(404).json("Category not found");
        res.status(200).json({ message: "Category updated", data: updatedCategory });
   } catch (e) {
-    res.status(500).json({ error: e.message });
+    next(e);
   }
 };
 exports.getAllCategories = async (req, res) => {
