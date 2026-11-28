@@ -33,7 +33,7 @@ exports.createOrder = async (req, res) => {
     if (!cart || cart.items.length === 0) {
       await session.abortTransaction();
       session.endSession();
-      return res.status(400).json({ message: "Cart is empty" });
+      return res.status(409).json({ error: "Cart is empty" });
     }
     if (cart.items.some((item) => item.isPriceChanged)) {
       await session.abortTransaction();
@@ -46,15 +46,18 @@ exports.createOrder = async (req, res) => {
     const saved = req.user.addresses.id(addressId);
     if (!saved) {
       await session.abortTransaction();
+      session.endSession();
       return res.status(400).json({ error: "Invalid addressId" });
     }
     const address = saved.toObject();
     delete address._id;
     for (let item of cart.items) {
       if (!item.product || item.product.isDeleted || !item.product.isActive) {
-        throw new Error(
+        const err = new Error(
           "Cart contains an unavailable product: " + item.product?._id,
         );
+        err.status = 409;
+        throw err;
       }
       const productId = item.product._id;
       const quantity = item.quantity;
@@ -65,7 +68,11 @@ exports.createOrder = async (req, res) => {
         { $inc: { stock: -quantity } },
         { new: true, session },
       );
-      if (!product) throw new Error("Product not found or out of stock");
+      if (!product) {
+        const err = new Error("Product not found or out of stock");
+        err.status = 409;
+        throw err;
+      }
 
       orderProducts.push({
         productId: productId,
@@ -95,7 +102,7 @@ exports.createOrder = async (req, res) => {
   } catch (e) {
     await session.abortTransaction();
     session.endSession();
-    res.status(500).json({ error: e.message });
+    res.status(e.status || 500).json({ error: e.message });
   }
 };
 exports.cancelOrder = async (req, res) => {
