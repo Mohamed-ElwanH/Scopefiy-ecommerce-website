@@ -1,6 +1,19 @@
 const mongoose = require("mongoose");
 const Product = require("../models/product.model");
 const Cart = require("../models/cart.model");
+const PRODUCT_FIELDS = [
+  "name",
+  "desc",
+  "price",
+  "stock",
+  "category",
+  "subCategory",
+  "slug",
+  "isActive",
+  "isDeleted",
+  "isTopSale",
+  "isNewArrival",
+];
 exports.createProduct = async (req, res, next) => {
   try {
     const { name, desc, price, stock, category, subCategory, slug } = req.body;
@@ -29,7 +42,9 @@ exports.createProduct = async (req, res, next) => {
 exports.updateProduct = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const updates = req.body;
+    const updates = {};
+    for (const key of PRODUCT_FIELDS)
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
     const old = await Product.findById(id);
     if (!old) return res.status(404).json({ error: "Product not found" });
 

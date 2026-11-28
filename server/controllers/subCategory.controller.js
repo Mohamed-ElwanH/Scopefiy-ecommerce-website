@@ -1,4 +1,5 @@
 const SubCategory = require("../models/subCategory.models")
+const SUBCATEGORY_FIELDS = ["name", "slug", "category", "isActive"];
 
 exports.createSubCategory = async (req, res, next) => {
   try {
@@ -11,7 +12,9 @@ exports.createSubCategory = async (req, res, next) => {
 };
 exports.updateSubCategory = async (req, res, next) => {
   const { id } = req.params;
-  const updates = req.body;
+  const updates = {};
+  for (const key of SUBCATEGORY_FIELDS)
+    if (req.body[key] !== undefined) updates[key] = req.body[key];
   try {
     const updatedSubCategory = await SubCategory.findByIdAndUpdate(id, updates, {
       new: true,

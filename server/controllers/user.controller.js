@@ -26,6 +26,18 @@ exports.createUser = (role)=>{return async (req, res, next) => {
 }}
 
 // user.controller.js additions
+const ADDRESS_FIELDS = [
+  "title",
+  "street",
+  "city",
+  "area",
+  "building",
+  "floor",
+  "apartment",
+  "notes",
+  "isDefault",
+];
+
 exports.addAddress = async (req, res) => {
   try {
     const { title, street, city, area, building, floor, apartment, notes, isDefault } = req.body;
@@ -45,7 +57,14 @@ exports.updateAddress = async (req, res) => {
     const user = await User.findById(req.user._id);
     const address = user.addresses.id(addressId);
     if (!address) return res.status(404).json({ error: "Address not found" });
-    Object.assign(address, req.body);
+    const updates = {};
+    for (const key of ADDRESS_FIELDS)
+      if (req.body[key] !== undefined) updates[key] = req.body[key];
+    Object.assign(address, updates);
+    if (updates.isDefault)
+      user.addresses.forEach((a) => {
+        if (!a._id.equals(address._id)) a.isDefault = false;
+      });
     await user.save();
     res.status(200).json({ message: "Address updated", data: address });
   } catch (e) {
