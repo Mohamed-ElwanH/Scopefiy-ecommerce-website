@@ -1,3 +1,132 @@
-.active{
-    color : #ffd700
+/* dark ink sidebar: square active item with accent left border */
+.sidebar {
+  --side-bg: #111111;
+  --side-ink: #f6f4ef;
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--side-bg);
+  color: var(--side-ink);
+  padding: 24px 0;
+}
+
+.sidebar .wordmark {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--side-ink);
+  padding: 0 24px 12px;
+  transition: color var(--speed) ease;
+}
+
+.sidebar .wordmark:hover {
+  color: var(--accent);
+}
+
+.sidebar-label {
+  padding: 0 24px 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: color-mix(in srgb, var(--side-ink) 55%, var(--side-bg));
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 12px 24px;
+  color: color-mix(in srgb, var(--side-ink) 70%, var(--side-bg));
+  font-size: 14px;
+  border-left: 3px solid transparent;
+  transition:
+    color var(--speed) ease,
+    border-color var(--speed) ease,
+    background var(--speed) ease;
+}
+
+.sidebar-nav a:hover {
+  color: var(--side-ink);
+}
+
+/* square active item with accent left border */
+.sidebar-nav a.active {
+  color: var(--side-ink);
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--side-ink) 8%, var(--side-bg));
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 16px 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--side-ink) 15%, var(--side-bg));
+}
+
+.sidebar-footer a {
+  color: color-mix(in srgb, var(--side-ink) 70%, var(--side-bg));
+  font-size: 13px;
+  transition: color var(--speed) ease;
+}
+
+.sidebar-footer a:hover {
+  color: var(--side-ink);
+}
+
+/* logout: outline on the dark ink */
+.sidebar-logout {
+  border-color: color-mix(in srgb, var(--side-ink) 40%, var(--side-bg));
+  color: var(--side-ink);
+  background: transparent;
+}
+
+.sidebar-logout:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* narrow screens: sidebar becomes a top bar with wrapping links */
+@media (max-width: 768px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 16px 0;
+  }
+
+  .sidebar-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sidebar-nav a {
+    border-left: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 16px;
+  }
+
+  .sidebar-nav a.active {
+    border-left-color: transparent;
+    border-bottom-color: var(--accent);
+    background: transparent;
+  }
+
+  .sidebar-footer {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px 0;
+  }
 }

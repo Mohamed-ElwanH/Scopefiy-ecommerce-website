@@ -25,7 +25,8 @@
         <span>{{ order.user?.name }} ({{ order.user?.email }})</span>
         <span>{{ order.createdAt | date: 'medium' }}</span>
         <strong>{{ order.totalPrice | number: '1.2-2' }} EGP</strong>
-        <select [value]="order.status" (change)="onStatusChange(order, $event)">
+        <span [class]="'badge status-' + order.status.replaceAll(' ', '-')">{{ order.status }}</span>
+        <select [value]="order.status" (change)="onStatusChange(order, $event)" aria-label="Order status">
           @for (status of statuses; track status) {
             <option [value]="status">{{ status }}</option>
           }

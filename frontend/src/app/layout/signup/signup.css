@@ -17,3 +17,8 @@ form {
   margin-top: calc(3 * var(--space));
   text-align: center;
 }
+
+/* no extra bottom space after the switch link */
+form > :last-child {
+  margin-bottom: 0;
+}

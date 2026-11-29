@@ -1,15 +1,20 @@
-<nav>
-  <a routerLink="/dashboard/home" routerLinkActive="active">Home</a>
-  <a routerLink="/dashboard/users-list" routerLinkActive="active">Users</a>
-  <a routerLink="/dashboard/products" routerLinkActive="active">Products</a>
-  <a routerLink="/dashboard/categories" routerLinkActive="active">Categories</a>
-  <a routerLink="/dashboard/subcategories" routerLinkActive="active">Subcategories</a>
-  <a routerLink="/dashboard/orders" routerLinkActive="active">Orders</a>
-  <a routerLink="/dashboard/testimonials" routerLinkActive="active">Testimonials</a>
-  <a routerLink="/dashboard/sales-report" routerLinkActive="active">Sales report</a>
+<aside class="sidebar">
+  <a routerLink="/dashboard/home" class="wordmark">Scopefiy</a>
+  <span class="sidebar-label">Dashboard</span>
 
-  <span class="spacer"></span>
+  <nav class="sidebar-nav">
+    <a routerLink="/dashboard/home" routerLinkActive="active">Home</a>
+    <a routerLink="/dashboard/users-list" routerLinkActive="active">Users</a>
+    <a routerLink="/dashboard/products" routerLinkActive="active">Products</a>
+    <a routerLink="/dashboard/categories" routerLinkActive="active">Categories</a>
+    <a routerLink="/dashboard/subcategories" routerLinkActive="active">Subcategories</a>
+    <a routerLink="/dashboard/orders" routerLinkActive="active">Orders</a>
+    <a routerLink="/dashboard/testimonials" routerLinkActive="active">Testimonials</a>
+    <a routerLink="/dashboard/sales-report" routerLinkActive="active">Sales report</a>
+  </nav>
 
-  <a routerLink="/home">View store</a>
-  <button type="button" class="btn btn-sm" (click)="logout()">Logout</button>
-</nav>
+  <div class="sidebar-footer">
+    <a routerLink="/home">View store</a>
+    <button type="button" class="btn btn-sm sidebar-logout" (click)="logout()">Logout</button>
+  </div>
+</aside>

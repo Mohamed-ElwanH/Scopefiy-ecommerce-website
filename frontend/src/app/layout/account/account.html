@@ -18,15 +18,16 @@
 }
 
 @if (addresses().length) {
-  <table>
-    <thead>
-      <tr>
-        <th>Title</th>
-        <th>Street</th>
-        <th>default</th>
-        <th></th>
-      </tr>
-    </thead>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Street</th>
+          <th>default</th>
+          <th></th>
+        </tr>
+      </thead>
     <tbody>
       @for (address of addresses(); track address._id) {
         <tr>
@@ -63,7 +64,8 @@
         </tr>
       }
     </tbody>
-  </table>
+    </table>
+  </div>
 } @else {
   <p>No addresses on record yet - add one below.</p>
 }

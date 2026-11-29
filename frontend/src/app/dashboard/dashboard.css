@@ -1,0 +1,13 @@
+/* dashboard shell: dark sidebar + ivory content */
+.dashboard-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.dashboard-content {
+  flex: 1;
+  min-width: 0;
+  padding: var(--gutter);
+}

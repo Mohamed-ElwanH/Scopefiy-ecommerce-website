@@ -453,6 +453,16 @@ input[type='checkbox'] {
   height: auto;
 }
 
+/* in-context links: accent + underline offset */
+.auth-switch a,
+.profile a,
+.static-page a,
+.alert a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 640px) {
   main {
