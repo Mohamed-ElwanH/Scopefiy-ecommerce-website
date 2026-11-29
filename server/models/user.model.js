@@ -48,6 +48,16 @@ const userSchema = new mongoose.Schema(
   },
 );
 
+//never serialize the password hash (or __v) - covers every response path,
+//including User.create()/findByIdAndUpdate() results that bypass query select
+userSchema.set("toJSON", {
+  versionKey: false,
+  transform(doc, ret) {
+    delete ret.password;
+    return ret;
+  },
+});
+
 userSchema.pre("save", async function () {
   if (this.isModified("password"))
     this.password = await bcrypt.hash(this.password, 12);

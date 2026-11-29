@@ -148,6 +148,14 @@ exports.cancelOrder = async (req, res) => {
     res.status(500).json({ error: e.message });
   }
 };
+//shared response for a lost atomic race: 409 if the order still exists, else 404
+async function respondStatusRace(res, orderId) {
+  const exists = await Order.exists({ _id: orderId });
+  if (exists) {
+    return res.status(409).json({ error: "Order status changed, reload and try again" });
+  }
+  return res.status(404).json({ error: "Order not found" });
+}
 exports.updateOrderStatus = async (req, res) => {
   try {
     const orderId = req.params.id;
@@ -167,32 +175,47 @@ exports.updateOrderStatus = async (req, res) => {
       willBeTerminal &&
       ["pending", "in progress"].includes(order.status);
 
-    if (!restoresStock) {
-      order.status = status;
-      await order.save();
-      return res.status(200).json({ message: "Status updated", data: order.status });
+    if (restoresStock) {
+      //claim the transition atomically first; stock restore happens exactly
+      //once, inside the same transaction, and only when the claim matched
+      const session = await mongoose.startSession();
+      session.startTransaction();
+      try {
+        const updated = await Order.findOneAndUpdate(
+          { _id: orderId, status: order.status },
+          { status },
+          { new: true, session },
+        );
+        if (!updated) {
+          await session.abortTransaction();
+          session.endSession();
+          return await respondStatusRace(res, orderId);
+        }
+        for (const item of updated.products) {
+          await Product.findByIdAndUpdate(
+            item.productId,
+            { $inc: { stock: item.quantity } },
+            { session },
+          );
+        }
+        await session.commitTransaction();
+        session.endSession();
+        return res.status(200).json({ message: "Status updated", data: updated.status });
+      } catch (e) {
+        await session.abortTransaction();
+        session.endSession();
+        throw e;
+      }
     }
 
-    const session = await mongoose.startSession();
-    session.startTransaction();
-    try {
-      for (const item of order.products) {
-        await Product.findByIdAndUpdate(
-          item.productId,
-          { $inc: { stock: item.quantity } },
-          { session },
-        );
-      }
-      order.status = status;
-      await order.save({ session });
-      await session.commitTransaction();
-      session.endSession();
-      res.status(200).json({ message: "Status updated", data: order.status });
-    } catch (e) {
-      await session.abortTransaction();
-      session.endSession();
-      throw e;
-    }
+    //no stock involved: one atomic status update, filtered on the read status
+    const updated = await Order.findOneAndUpdate(
+      { _id: orderId, status: order.status },
+      { status },
+      { new: true },
+    );
+    if (!updated) return await respondStatusRace(res, orderId);
+    return res.status(200).json({ message: "Status updated", data: updated.status });
   } catch (e) {
     res.status(500).json({ error: e.message });
   }
