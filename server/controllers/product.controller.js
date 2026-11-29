@@ -19,8 +19,8 @@ exports.createProduct = async (req, res, next) => {
   try {
     const { name, desc, price, stock, category, subCategory, slug } = req.body;
     const priceNum = Number(price);
-    if (price === undefined || !Number.isFinite(priceNum) || priceNum < 0)
-      return res.status(400).json({ error: "Price must be a non-negative number" });
+    if (price === undefined || !Number.isFinite(priceNum) || priceNum <= 0)
+      return res.status(400).json({ error: "Price must be greater than 0" });
     if (!category || !mongoose.Types.ObjectId.isValid(category))
       return res.status(400).json({ error: "Valid category is required" });
     const categoryDoc = await Category.findById(category);
@@ -57,8 +57,8 @@ exports.updateProduct = async (req, res, next) => {
       if (body[key] !== undefined) updates[key] = body[key];
     if (updates.price !== undefined) {
       const priceNum = Number(updates.price);
-      if (!Number.isFinite(priceNum) || priceNum < 0)
-        return res.status(400).json({ error: "Price must be a non-negative number" });
+      if (!Number.isFinite(priceNum) || priceNum <= 0)
+        return res.status(400).json({ error: "Price must be greater than 0" });
     }
     const old = await Product.findById(id);
     if (!old) return res.status(404).json({ error: "Product not found" });
