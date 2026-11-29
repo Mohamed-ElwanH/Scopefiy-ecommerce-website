@@ -66,8 +66,21 @@ export class Cartpage implements OnInit {
   }
 
   changeQuantity(item: ICartItem, e: any) {
-    item.quantity = Number(e.target.value);
-    if (item.quantity < 1) item.quantity = 1;
+    let raw = Number(e.target.value);
+    //whole numbers only; snap the input back on invalid values
+    if (!Number.isInteger(raw) || raw < 1) {
+      this.errorMessage.set('Quantity must be a whole number of at least 1');
+      e.target.value = item.quantity;
+      return;
+    }
+    //clamp to available stock (product is populated)
+    if (item.product && raw > item.product.stock) {
+      this.errorMessage.set(`Only ${item.product.stock} in stock`);
+      e.target.value = item.product.stock;
+      raw = item.product.stock;
+    }
+    if (raw === item.quantity) return;
+    item.quantity = raw;
     this._cartService
       .updateItemQuantity(item.product._id, item.quantity)
       .subscribe({
@@ -77,8 +90,14 @@ export class Cartpage implements OnInit {
   }
 
   changeGuestQuantity(item: IGuestCartItem, e: any) {
-    item.quantity = Number(e.target.value);
-    if (item.quantity < 1) item.quantity = 1;
+    const raw = Number(e.target.value);
+    if (!Number.isInteger(raw) || raw < 1) {
+      this.errorMessage.set('Quantity must be a whole number of at least 1');
+      e.target.value = item.quantity;
+      return;
+    }
+    if (raw === item.quantity) return;
+    item.quantity = raw;
     this._cartService.updateItemQuantity(item.productId, item.quantity);
     this.guestItems.set(this._cartService.getGuestCart());
   }

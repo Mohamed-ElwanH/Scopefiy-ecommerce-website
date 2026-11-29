@@ -27,6 +27,7 @@ export class Productdetails implements OnInit {
   quantity = signal(1);
   cartMessage = signal('');
   added = signal(false);
+  adding = signal(false);
   loadingRelated = signal(false);
   firstParamEmission = true;
 
@@ -55,7 +56,12 @@ export class Productdetails implements OnInit {
   }
 
   onQuantityChange(e: any) {
-    this.quantity.set(Number(e.target.value));
+    //clamp to a whole number within [1, stock]
+    const stock = this.myProduct()?.stock ?? 1;
+    let qty = Math.floor(Number(e.target.value));
+    if (!Number.isFinite(qty) || qty < 1) qty = 1;
+    if (qty > stock) qty = stock;
+    this.quantity.set(qty);
   }
 
   firstImage(product: IProduct) {
@@ -89,13 +95,20 @@ export class Productdetails implements OnInit {
   }
 
   addToCart() {
-    if (!this.myProduct()) return;
+    if (!this.myProduct() || this.adding()) return;
     this.added.set(false);
+    this.adding.set(true);
     this._cartService
       .addItem(this.myProduct()!, this.quantity())
       .subscribe({
-        next: () => this.added.set(true),
-        error: (err) => this.cartMessage.set(getApiError(err)),
+        next: () => {
+          this.adding.set(false);
+          this.added.set(true);
+        },
+        error: (err) => {
+          this.adding.set(false);
+          this.cartMessage.set(getApiError(err));
+        },
       });
   }
 }

@@ -26,7 +26,9 @@
             (change)="onQuantityChange($event)"
             style="width: 90px"
           />
-          <button class="btn btn-primary" (click)="addToCart()">Add to cart</button>
+          <button class="btn btn-primary" (click)="addToCart()" [disabled]="adding()">
+            {{ adding() ? 'Adding...' : 'Add to cart' }}
+          </button>
           @if (added()) {
             <span class="alert alert-success" style="margin: 0">Added to cart</span>
           }
