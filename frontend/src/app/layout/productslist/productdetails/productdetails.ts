@@ -29,6 +29,7 @@ export class Productdetails implements OnInit {
   added = signal(false);
   adding = signal(false);
   loadingRelated = signal(false);
+  selectedImage = signal(0);
   firstParamEmission = true;
 
   ngOnInit(): void {
@@ -45,6 +46,7 @@ export class Productdetails implements OnInit {
       this.quantity.set(1);
       this.added.set(false);
       this.cartMessage.set('');
+      this.selectedImage.set(0);
       this._productService.getProductBySlug(slug).subscribe({
         next: (res) => {
           this.myProduct.set(res.data);
@@ -63,6 +65,32 @@ export class Productdetails implements OnInit {
     if (!Number.isFinite(qty) || qty < 1) qty = 1;
     if (qty > stock) qty = stock;
     this.quantity.set(qty);
+    (e.target as HTMLInputElement).value = String(qty);
+  }
+
+  //stepper: same clamp bounds as the manual input
+  dec() {
+    this.quantity.set(Math.max(1, this.quantity() - 1));
+  }
+
+  inc() {
+    const stock = this.myProduct()?.stock ?? 1;
+    this.quantity.set(Math.min(stock, this.quantity() + 1));
+  }
+
+  //gallery: the selected image with fallback to the first
+  images(): string[] {
+    return this.myProduct()?.images || [];
+  }
+
+  mainImage(): string {
+    const imgs = this.images();
+    const src = imgs[this.selectedImage()] || imgs[0] || '';
+    return src ? this.staticURL + src : '';
+  }
+
+  setImage(index: number) {
+    this.selectedImage.set(index);
   }
 
   firstImage(product: IProduct) {

@@ -1,8 +1,9 @@
+/* static content: bordered editorial card */
 .static-page {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(6 * var(--space));
   max-width: 720px;
-  line-height: 1.6;
+  line-height: 1.7;
 }

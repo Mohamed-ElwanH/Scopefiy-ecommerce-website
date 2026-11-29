@@ -1,19 +1,32 @@
+/* account: flat bordered profile card, hairline tables, 720px forms */
 .profile {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1rem;
-  max-width: 420px;
-  margin-bottom: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(4 * var(--space));
+  max-width: 480px;
+  margin-bottom: calc(6 * var(--space));
+}
+
+.profile p {
+  margin: 0 0 8px;
+}
+
+.profile p:last-child {
+  margin-bottom: 0;
 }
 
 .edit-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 0.6rem;
+  gap: 12px;
   align-items: end;
 }
 
 form {
   max-width: 720px;
+}
+
+label {
+  font-weight: 500;
 }

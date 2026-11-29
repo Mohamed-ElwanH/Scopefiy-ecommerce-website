@@ -1,7 +1,18 @@
+/* order cards: flat bordered blocks with hairline-separated tables */
 .order {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 1rem;
-  margin-bottom: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(4 * var(--space));
+  margin-bottom: calc(5 * var(--space));
+}
+
+.order .toolbar {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: calc(3 * var(--space));
+}
+
+.order table {
+  margin-bottom: calc(3 * var(--space));
 }

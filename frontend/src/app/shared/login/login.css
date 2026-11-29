@@ -1,13 +1,18 @@
+/* auth card: centered bordered card, serif heading, square */
+h1 {
+  text-align: center;
+}
+
 form {
   max-width: 420px;
   margin: 2rem auto;
-  background: #fff;
-  padding: 1.5rem;
-  border-radius: 10px;
-  border: 1px solid #e5e7eb;
+  background: var(--surface);
+  padding: calc(6 * var(--space));
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
 }
 
 .auth-switch {
-  margin-top: 1rem;
+  margin-top: calc(3 * var(--space));
   text-align: center;
 }

@@ -412,6 +412,47 @@ th {
   }
 }
 
+/* order status badges: flat, bordered, per-status color */
+.status-pending {
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.status-in-progress {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.status-shipped {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.status-received {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.status-canceled-by-user,
+.status-canceled-by-admin,
+.status-rejected {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.status-refunded {
+  color: var(--muted);
+  border-color: var(--muted);
+}
+
+/* radios/checkboxes: keep native size, accent color only */
+input[type='radio'],
+input[type='checkbox'] {
+  accent-color: var(--accent);
+  width: auto;
+  height: auto;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 640px) {
   main {
@@ -420,5 +461,12 @@ th {
 
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+
+  /* tables scroll inside themselves: no horizontal page scrollbar */
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
   }
 }

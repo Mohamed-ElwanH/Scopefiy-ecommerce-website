@@ -9,7 +9,7 @@
     <div class="order">
       <div class="toolbar">
         <strong>Order {{ order._id.slice(-6) }}</strong>
-        <span class="badge">{{ order.status }}</span>
+        <span [class]="'badge status-' + order.status.replaceAll(' ', '-')">{{ order.status }}</span>
         <span>{{ order.createdAt | date: 'medium' }}</span>
         <strong>{{ order.totalPrice | number: '1.2-2' }} EGP</strong>
         @if (canCancel(order)) {

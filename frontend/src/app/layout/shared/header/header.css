@@ -150,7 +150,8 @@ nav {
   top: 100%;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 16px 24px;
+  padding-block: 16px;
+  padding-inline: max(24px, calc((100% - 1200px) / 2 + 24px));
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 8px 24px;
   z-index: 30;
@@ -202,6 +203,12 @@ nav {
   .nav-dropdown > a {
     border-bottom: none;
     padding: 10px 0;
+  }
+
+  /* each dropdown is a column: category link on its own row,
+     subcategories indented below (left border kept) */
+  .nav-dropdown {
+    display: block;
   }
 
   /* subcategories are always expanded inside the mobile menu */

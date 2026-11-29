@@ -1,4 +1,14 @@
-h1 {
+/* centered bordered card */
+.notfound-card {
+  max-width: 480px;
+  margin: 4rem auto;
+  padding: calc(8 * var(--space));
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   text-align: center;
-  margin-top: 4rem;
+}
+
+.notfound-card h1 {
+  font-size: 1.75rem;
 }

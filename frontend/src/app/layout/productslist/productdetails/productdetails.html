@@ -1,10 +1,33 @@
 @if (myProduct()) {
   <div class="details">
-    <img [src]="firstImage(myProduct()!)" [alt]="myProduct()!.name" />
+    <div class="gallery">
+      @if (images().length) {
+        <img class="main-image" [src]="mainImage()" [alt]="myProduct()!.name" />
+      } @else {
+        <div class="main-image image-placeholder">{{ myProduct()!.name }}</div>
+      }
+      @if (images().length > 1) {
+        <div class="thumbs">
+          @for (img of images(); track $index) {
+            <button
+              type="button"
+              class="thumb"
+              [class.active]="selectedImage() === $index"
+              (click)="setImage($index)"
+              [attr.aria-label]="'Image ' + ($index + 1)"
+            >
+              <img [src]="staticURL + img" [alt]="''" />
+            </button>
+          }
+        </div>
+      }
+    </div>
+
     <div class="info">
       <h1>{{ myProduct()!.name }}</h1>
-      <p>{{ myProduct()!.desc }}</p>
-      <p><strong>Price:</strong> {{ myProduct()!.price | number: '1.2-2' }} EGP</p>
+      <p class="price">
+        <strong>{{ myProduct()!.price | number: '1.2-2' }}</strong> EGP
+      </p>
       @if (myProduct()!.stock === 0) {
         <p class="alert alert-warning">Out of stock</p>
       } @else if (myProduct()!.stock <= 3) {
@@ -12,32 +35,53 @@
           Hurry - only {{ myProduct()!.stock }} left in stock!
         </p>
       } @else {
-        <p><strong>Stock:</strong> {{ myProduct()!.stock }}</p>
+        <p class="stock-line"><strong>Stock:</strong> {{ myProduct()!.stock }}</p>
       }
+      <p class="desc">{{ myProduct()!.desc }}</p>
+
       @if (myProduct()!.stock > 0) {
-        <div class="toolbar">
-          <label for="qty" style="margin: 0">Quantity</label>
-          <input
-            id="qty"
-            type="number"
-            min="1"
-            [max]="myProduct()!.stock"
-            [value]="quantity()"
-            (change)="onQuantityChange($event)"
-            style="width: 90px"
-          />
-          <button class="btn btn-primary" (click)="addToCart()" [disabled]="adding()">
+        <div class="buy">
+          <div class="stepper">
+            <button
+              type="button"
+              class="step-btn"
+              (click)="dec()"
+              [disabled]="quantity() <= 1"
+              aria-label="Decrease quantity"
+            >
+              −
+            </button>
+            <input
+              class="step-input"
+              type="number"
+              min="1"
+              [max]="myProduct()!.stock"
+              [value]="quantity()"
+              (change)="onQuantityChange($event)"
+              aria-label="Quantity"
+            />
+            <button
+              type="button"
+              class="step-btn"
+              (click)="inc()"
+              [disabled]="quantity() >= myProduct()!.stock"
+              aria-label="Increase quantity"
+            >
+              +
+            </button>
+          </div>
+          <button class="btn btn-primary add-btn" (click)="addToCart()" [disabled]="adding()">
             {{ adding() ? 'Adding...' : 'Add to cart' }}
           </button>
           @if (added()) {
-            <span class="alert alert-success" style="margin: 0">Added to cart</span>
+            <span class="alert alert-success">Added to cart</span>
           }
           @if (cartMessage()) {
-            <span class="alert alert-danger" style="margin: 0">{{ cartMessage() }}</span>
+            <span class="alert alert-danger">{{ cartMessage() }}</span>
           }
         </div>
       }
-      <a routerLink="/cart" class="btn">Go to cart</a>
+      <a routerLink="/cart" class="btn cart-link">Go to cart</a>
     </div>
   </div>
 } @else {
@@ -46,7 +90,12 @@
 
 @if (relatedProducts().length) {
   <div class="related">
-    <h2>Related products</h2>
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Same category</p>
+        <h2>Related products</h2>
+      </div>
+    </div>
     <div class="grid">
       @for (product of relatedProducts(); track product._id) {
         <app-product [myProduct]="product"></app-product>

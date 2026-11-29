@@ -63,13 +63,23 @@ export class Productslist implements OnInit {
       this.sort.set(v.sort || 'featured');
     });
     //arriving from the navbar/categories/hero passes ?category=&subCategory=&q=;
-    //subscribe (not snapshot) so param changes while on this page re-filter
+    //subscribe (not snapshot) so param changes while on this page re-filter.
+    //category/subCategory only patch when the params actually changed, so
+    //editing or clearing ?q= never resets filters chosen in the panel
+    let prevCategory: string | null = null;
+    let prevSubCategory: string | null = null;
     this._activeRoute.queryParamMap.subscribe((params) => {
       this.searchTerm.set(params.get('q') || '');
-      this.filters.patchValue({
-        category: params.get('category') || '',
-        subCategory: params.get('subCategory') || '',
-      });
+      const category = params.get('category');
+      const subCategory = params.get('subCategory');
+      if (category !== prevCategory || subCategory !== prevSubCategory) {
+        prevCategory = category;
+        prevSubCategory = subCategory;
+        this.filters.patchValue({
+          category: category || '',
+          subCategory: subCategory || '',
+        });
+      }
     });
     this._productService.getAllProducts().subscribe({
       next: (res) => {

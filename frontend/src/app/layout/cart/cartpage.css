@@ -1,7 +1,12 @@
+/* cart: flat tables from globals; spacing only */
 table {
-  margin-bottom: 1rem;
+  margin-bottom: calc(4 * var(--space));
 }
 
 td .badge {
   margin-left: 0.4rem;
+}
+
+h3 {
+  margin-top: calc(2 * var(--space));
 }

@@ -60,7 +60,7 @@
       }
     </tbody>
   </table>
-  <h3>Total: {{ total() | number: '1.2-2' }} EGP</h3>
+  <h3 class="totals-line">Total: {{ total() | number: '1.2-2' }} EGP</h3>
   <button class="btn btn-primary" (click)="placeOrder()" [disabled]="placing() || !addresses().length">
     {{ placing() ? 'Placing order...' : 'Place order' }}
   </button>

@@ -50,7 +50,13 @@
   <!-- results -->
   <div class="results">
     <div class="toolbar results-bar">
-      <span class="result-count">{{ filteredProducts().length }} products</span>
+      @if (filteredProducts().length === 1) {
+        <span class="result-count">1 product</span>
+      } @else if (filteredProducts().length) {
+        <span class="result-count">{{ filteredProducts().length }} products</span>
+      } @else {
+        <span class="result-count">No products</span>
+      }
       @if (searchTerm().trim()) {
         <span class="badge">
           Search: “{{ searchTerm() }}”
@@ -63,7 +69,7 @@
       </button>
       <div class="sort-box">
         <label for="f-sort">Sort</label>
-        <select id="f-sort" formControlName="sort">
+        <select id="f-sort" [formControl]="filters.controls.sort">
           <option value="featured">Featured</option>
           <option value="price-asc">Price low to high</option>
           <option value="price-desc">Price high to low</option>
