@@ -6,15 +6,47 @@ const multer = require("multer");
 const connectDB = require("./config/db.config.js");
 const cors = require("cors");
 const app = express();
-// app.use(
-//   cors({
-//     origin: "http://localhost:4200", //angular server
-//   }),
-// );
+
+//fail fast in production when required secrets are missing (names only, never values)
+if (process.env.NODE_ENV === "production") {
+  const missing = ["MONGO_URI", "SECRET_KEY"].filter((k) => !process.env[k]);
+  if (missing.length) {
+    console.error(`Missing required environment variables: ${missing.join(", ")}`);
+    process.exit(1);
+  }
+  //behind a reverse proxy (render/heroku/vercel) so req.ip is the real client
+  app.set("trust proxy", 1);
+}
+
+//CORS allowlist from CORS_ORIGIN (comma-separated); "*" is never honored.
+//Development always adds the local Angular dev server.
+const corsOrigins = (process.env.CORS_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim())
+  .filter((o) => o && o !== "*");
+if (
+  process.env.NODE_ENV !== "production" &&
+  !corsOrigins.includes("http://localhost:4200")
+) {
+  corsOrigins.push("http://localhost:4200");
+}
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      //same-origin / server-to-server calls may have no Origin header
+      if (!origin || corsOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false); //disallowed origins get no CORS headers
+    },
+  }),
+);
+
 connectDB();
 app.use(express.json());
 //serve uploaded product images (multer writes them into server/uploads)
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+//liveness probe: no auth, no database call
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
 
 //routing
 const userRoute = require("./routes/user.route.js");
