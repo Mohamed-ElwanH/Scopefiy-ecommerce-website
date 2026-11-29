@@ -4,7 +4,7 @@ import { DecimalPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart-service';
 import { AuthService } from '../../core/services/auth-service';
 import { ICartItem, IGuestCartItem } from '../../core/models/cart.model';
-import { environment } from '../../../enviroments/env';
+import { imageUrl } from '../../shared/utils/image-url';
 import { getApiError } from '../../core/utils/get-api-error';
 
 @Component({
@@ -22,7 +22,6 @@ export class Cartpage implements OnInit {
   //signals: in a zoneless app, subscribe() writes must schedule CD themselves
   items = signal<ICartItem[]>([]); //server cart rows (product populated)
   guestItems = signal<IGuestCartItem[]>([]); //localStorage cart rows
-  staticURL = environment.staticURL;
   errorMessage = signal('');
 
   ngOnInit(): void {
@@ -62,7 +61,7 @@ export class Cartpage implements OnInit {
 
   productImage(item: ICartItem) {
     const images = item.product?.images;
-    return images && images.length ? this.staticURL + images[0] : '';
+    return imageUrl(images && images.length ? images[0] : '');
   }
 
   changeQuantity(item: ICartItem, e: Event) {

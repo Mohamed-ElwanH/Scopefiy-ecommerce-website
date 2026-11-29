@@ -5,7 +5,7 @@ import { ProductService } from '../../core/services/product-service';
 import { CategoryService } from '../../core/services/category-service';
 import { IProduct } from '../../core/models/product.model';
 import { ICategory } from '../../core/models/category.model';
-import { environment } from '../../../enviroments/env';
+import { imageUrl } from '../../shared/utils/image-url';
 import { getApiError } from '../../core/utils/get-api-error';
 
 @Component({
@@ -24,7 +24,6 @@ export class Productadminlist implements OnInit {
   categories = signal<ICategory[]>([]);
   errorMessage = signal('');
   successMessage = signal('');
-  staticURL = environment.staticURL;
 
   ngOnInit(): void {
     this.load();
@@ -48,9 +47,7 @@ export class Productadminlist implements OnInit {
   }
 
   firstImage(product: IProduct) {
-    return product.images && product.images.length
-      ? this.staticURL + product.images[0]
-      : '';
+    return imageUrl(product.images && product.images.length ? product.images[0] : '');
   }
 
   deleteProduct(product: IProduct) {

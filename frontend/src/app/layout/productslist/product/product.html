@@ -5,7 +5,7 @@
       [routerLink]="['/products-list', myProduct.slug]"
       [attr.aria-label]="myProduct.name"
     >
-      <img [src]="firstImage(myProduct)" [alt]="myProduct.name" />
+      <img [src]="firstImage(myProduct)" [alt]="myProduct.name" loading="lazy" decoding="async" width="600" height="600" />
       <div class="card-body">
         <h5 class="card-title">{{ myProduct.name }}</h5>
         <p class="card-text">Price: {{ myProduct.price | number: '1.2-2' }} EGP</p>

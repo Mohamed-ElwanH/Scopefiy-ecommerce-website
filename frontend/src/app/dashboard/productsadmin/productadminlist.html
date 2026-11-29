@@ -29,7 +29,7 @@
       <tr>
         <td>
           @if (firstImage(product)) {
-            <img [src]="firstImage(product)" alt="" class="thumb" />
+            <img [src]="firstImage(product)" alt="" class="thumb" loading="lazy" decoding="async" width="56" height="40" />
           }
         </td>
         <td>{{ product.name }}</td>

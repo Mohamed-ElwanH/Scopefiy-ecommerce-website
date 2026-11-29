@@ -16,7 +16,7 @@
               (click)="setImage($index)"
               [attr.aria-label]="'Image ' + ($index + 1)"
             >
-              <img [src]="staticURL + img" [alt]="''" />
+              <img [src]="imageUrl(img)" [alt]="''" loading="lazy" decoding="async" width="64" height="64" />
             </button>
           }
         </div>

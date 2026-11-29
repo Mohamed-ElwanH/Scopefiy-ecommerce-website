@@ -2,11 +2,11 @@ import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../core/services/product-service';
 import { IProduct } from '../../../core/models/product.model';
-import { environment } from '../../../../enviroments/env';
 import { CartService } from '../../../core/services/cart-service';
 import { DecimalPipe } from '@angular/common';
 import { Product } from '../product/product';
 import { getApiError } from '../../../core/utils/get-api-error';
+import { imageUrl } from '../../../shared/utils/image-url';
 
 @Component({
   imports: [RouterLink, DecimalPipe, Product],
@@ -23,7 +23,6 @@ export class Productdetails implements OnInit {
   //signals: in a zoneless app, subscribe() writes must schedule CD themselves
   myProduct = signal<IProduct | null>(null);
   relatedProducts = signal<IProduct[]>([]);
-  staticURL = environment.staticURL;
   quantity = signal(1);
   cartMessage = signal('');
   added = signal(false);
@@ -31,6 +30,8 @@ export class Productdetails implements OnInit {
   loadingRelated = signal(false);
   selectedImage = signal(0);
   firstParamEmission = true;
+  //exposed for the template
+  readonly imageUrl = imageUrl;
 
   ngOnInit(): void {
     this.myProduct.set(this._activeRoute.snapshot.data['myProductResponse'].data);
@@ -86,17 +87,11 @@ export class Productdetails implements OnInit {
   mainImage(): string {
     const imgs = this.images();
     const src = imgs[this.selectedImage()] || imgs[0] || '';
-    return src ? this.staticURL + src : '';
+    return imageUrl(src);
   }
 
   setImage(index: number) {
     this.selectedImage.set(index);
-  }
-
-  firstImage(product: IProduct) {
-    return product.images && product.images.length
-      ? this.staticURL + product.images[0]
-      : '';
   }
 
   //related: same category, excluding the shown product
