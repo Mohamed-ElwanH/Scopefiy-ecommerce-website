@@ -18,6 +18,10 @@ export class Ordershistory implements OnInit {
   errorMessage = signal('');
 
   ngOnInit(): void {
+    this.load();
+  }
+
+  load() {
     this._orderService.getUserOrdersHistory().subscribe({
       next: (res) => this.orders.set(res.data),
       error: (err) => this.errorMessage.set(getApiError(err)),
@@ -41,7 +45,12 @@ export class Ordershistory implements OnInit {
           ),
         );
       },
-      error: (err) => this.errorMessage.set(getApiError(err)),
+      //a failed cancel may mean the order changed server-side (race 409) -
+      //re-sync the list so the shown status is the real one
+      error: (err) => {
+        this.errorMessage.set(getApiError(err));
+        this.load();
+      },
     });
   }
 }
