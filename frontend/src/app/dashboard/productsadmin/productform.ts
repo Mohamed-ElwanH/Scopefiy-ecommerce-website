@@ -93,9 +93,9 @@ export class Productform implements OnInit {
     this.selectedSubCategories.set(product.subCategory || []);
   }
 
-  onImagesChange(e: any) {
+  onImagesChange(e: Event) {
     this.selectedImages = [];
-    const files = e.target.files;
+    const files = (e.target as HTMLInputElement).files;
     if (files) {
       for (let i = 0; i < files.length; i++) {
         this.selectedImages.push(files[i]);

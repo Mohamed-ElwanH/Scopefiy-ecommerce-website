@@ -43,7 +43,14 @@ export class Login {
         //keep the button disabled until the guest cart merge finishes
         this._cartService.mergeGuestCart().subscribe({
           next: () => this.afterLogin(),
-          error: () => this.afterLogin(),
+          //merge failure: the service only clears the guest cart on success,
+          //so it stays in localStorage; show the message briefly, then move on
+          error: () => {
+            this.errorMessage.set(
+              'Logged in, but your saved cart could not be merged - it was kept and will be merged on your next login',
+            );
+            setTimeout(() => this.afterLogin(), 3000);
+          },
         });
       },
       error: (err) => {

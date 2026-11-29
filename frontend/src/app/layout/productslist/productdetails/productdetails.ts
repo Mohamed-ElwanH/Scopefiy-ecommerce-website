@@ -56,10 +56,10 @@ export class Productdetails implements OnInit {
     });
   }
 
-  onQuantityChange(e: any) {
+  onQuantityChange(e: Event) {
     //clamp to a whole number within [1, stock]
     const stock = this.myProduct()?.stock ?? 1;
-    let qty = Math.floor(Number(e.target.value));
+    let qty = Math.floor(Number((e.target as HTMLInputElement).value));
     if (!Number.isFinite(qty) || qty < 1) qty = 1;
     if (qty > stock) qty = stock;
     this.quantity.set(qty);

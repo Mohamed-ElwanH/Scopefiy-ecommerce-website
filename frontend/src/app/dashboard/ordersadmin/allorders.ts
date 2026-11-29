@@ -46,8 +46,8 @@ export class Allorders implements OnInit {
     return this.orders().filter((o) => o.status === status);
   }
 
-  onStatusChange(order: IOrder, e: any) {
-    order.status = e.target.value;
+  onStatusChange(order: IOrder, e: Event) {
+    order.status = (e.target as HTMLSelectElement).value as TOrderStatus;
     this.errorMessage.set('');
     this.successMessage.set('');
     this._orderService.updateOrderStatus(order._id, order.status).subscribe({

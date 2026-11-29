@@ -42,7 +42,7 @@ export class Salesreport implements OnInit {
   }
 
   //the aggregation groups by {year, month} - rebuild the month for the date pipe
-  monthDate(month: any) {
+  monthDate(month: { year: number; month: number }) {
     return new Date(month.year, month.month - 1, 1);
   }
 }

@@ -39,9 +39,17 @@ export const ORDER_STATUSES: TOrderStatus[] = [
   'refunded',
 ];
 
+//user object as populated on read endpoints (subset of IUser)
+export interface IOrderUser {
+  _id: string;
+  name?: string;
+  email?: string;
+  role?: string;
+}
+
 export interface IOrder {
   _id: string;
-  user: any; // populated with the user object on read endpoints
+  user: IOrderUser | null; // populated with the user object on read endpoints
   products: IOrderProduct[];
   address: IAddress;
   totalPrice: number;

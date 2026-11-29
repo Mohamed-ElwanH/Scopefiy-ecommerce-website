@@ -65,19 +65,20 @@ export class Cartpage implements OnInit {
     return images && images.length ? this.staticURL + images[0] : '';
   }
 
-  changeQuantity(item: ICartItem, e: any) {
+  changeQuantity(item: ICartItem, e: Event) {
     this.errorMessage.set('');
-    let raw = Number(e.target.value);
+    const input = e.target as HTMLInputElement;
+    let raw = Number(input.value);
     //whole numbers only; snap the input back on invalid values
     if (!Number.isInteger(raw) || raw < 1) {
       this.errorMessage.set('Quantity must be a whole number of at least 1');
-      e.target.value = item.quantity;
+      input.value = String(item.quantity);
       return;
     }
     //clamp to available stock (product is populated)
     if (item.product && raw > item.product.stock) {
       this.errorMessage.set(`Only ${item.product.stock} in stock`);
-      e.target.value = item.product.stock;
+      input.value = String(item.product.stock);
       raw = item.product.stock;
     }
     if (raw === item.quantity) return;
@@ -90,12 +91,13 @@ export class Cartpage implements OnInit {
       });
   }
 
-  changeGuestQuantity(item: IGuestCartItem, e: any) {
+  changeGuestQuantity(item: IGuestCartItem, e: Event) {
     this.errorMessage.set('');
-    const raw = Number(e.target.value);
+    const input = e.target as HTMLInputElement;
+    const raw = Number(input.value);
     if (!Number.isInteger(raw) || raw < 1) {
       this.errorMessage.set('Quantity must be a whole number of at least 1');
-      e.target.value = item.quantity;
+      input.value = String(item.quantity);
       return;
     }
     if (raw === item.quantity) return;
