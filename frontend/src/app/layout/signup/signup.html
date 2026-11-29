@@ -25,5 +25,8 @@
   @if (errorMessage()) {
     <p class="alert alert-danger">{{ errorMessage() }}</p>
   }
-  <button type="submit" class="btn btn-primary">Signup</button>
+  <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+    {{ submitting() ? "Signing up..." : "Signup" }}
+  </button>
+  <p class="auth-switch">Already have an account? <a routerLink="/login">Login</a></p>
 </form>

@@ -1,13 +1,18 @@
 import { Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth-service';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ILoginData } from '../../core/models/auth.model';
 import { CartService } from '../../core/services/cart-service';
 import { getApiError } from '../../core/utils/get-api-error';
 
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -20,26 +25,35 @@ export class Login {
   ) {}
 
   errorMessage = signal('');
+  submitting = signal(false);
 
   loginForm = new FormGroup({
-    name: new FormControl(''),
-    password: new FormControl(''),
+    name: new FormControl('', Validators.required),
+    password: new FormControl('', Validators.required),
   });
   login() {
     this.errorMessage.set('');
+    if (this.loginForm.invalid) {
+      this.errorMessage.set('Enter your username and password');
+      return;
+    }
+    this.submitting.set(true);
     this._authService.login(this.loginForm.value as ILoginData).subscribe({
       next: () => {
-        //wait for the guest cart to reach the server before moving on,
-        //so the cart page never shows a pre-merge snapshot
+        //keep the button disabled until the guest cart merge finishes
         this._cartService.mergeGuestCart().subscribe({
           next: () => this.afterLogin(),
           error: () => this.afterLogin(),
         });
       },
-      error: (err) => this.errorMessage.set(getApiError(err)),
+      error: (err) => {
+        this.submitting.set(false);
+        this.errorMessage.set(getApiError(err));
+      },
     });
   }
   private afterLogin() {
+    this.submitting.set(false);
     if (this._authService.checkIfLoginWithRole() === 'admin') {
       this._router.navigate(['/dashboard']);
     } else {

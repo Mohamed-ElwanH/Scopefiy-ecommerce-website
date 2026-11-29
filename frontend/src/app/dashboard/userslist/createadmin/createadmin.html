@@ -23,5 +23,7 @@
       <option value="female">Female</option>
     </select>
   </div>
-  <button type="submit" class="btn btn-primary">Create admin</button>
+  <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+    {{ submitting() ? "Creating..." : "Create admin" }}
+  </button>
 </form>

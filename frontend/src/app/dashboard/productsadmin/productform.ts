@@ -1,5 +1,10 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product-service';
 import { CategoryService } from '../../core/services/category-service';
@@ -29,15 +34,16 @@ export class Productform implements OnInit {
   subCategories = signal<ISubCategory[]>([]);
   editingId: string | null = null;
   errorMessage = signal('');
+  submitting = signal(false);
   selectedImages: File[] = [];
 
   productForm = new FormGroup({
-    name: new FormControl(''),
-    desc: new FormControl(''),
-    price: new FormControl(0),
-    stock: new FormControl(0),
-    category: new FormControl(''),
-    slug: new FormControl(''),
+    name: new FormControl('', Validators.required),
+    desc: new FormControl('', Validators.required),
+    price: new FormControl(0, [Validators.required, Validators.min(0.01)]),
+    stock: new FormControl(0, [Validators.required, Validators.min(0)]),
+    category: new FormControl('', Validators.required),
+    slug: new FormControl('', Validators.required),
     isActive: new FormControl(true),
     isDeleted: new FormControl(false),
     isTopSale: new FormControl(false),
@@ -125,6 +131,13 @@ export class Productform implements OnInit {
 
   submit() {
     this.errorMessage.set('');
+    if (this.productForm.invalid) {
+      this.errorMessage.set(
+        'Price must be greater than 0; stock must be 0 or more',
+      );
+      return;
+    }
+    this.submitting.set(true);
     const v: any = this.productForm.value;
     if (this.editingId) {
       //PUT /product/:id is JSON only (no upload middleware on that route)
@@ -135,7 +148,10 @@ export class Productform implements OnInit {
         })
         .subscribe({
           next: () => this._router.navigate(['/dashboard/products']),
-          error: (err) => this.errorMessage.set(getApiError(err)),
+          error: (err) => {
+            this.submitting.set(false);
+            this.errorMessage.set(getApiError(err));
+          },
         });
     } else {
       //POST /product is multipart/form-data with an "images" file array
@@ -154,7 +170,10 @@ export class Productform implements OnInit {
       }
       this._productService.createProduct(formData).subscribe({
         next: () => this._router.navigate(['/dashboard/products']),
-        error: (err) => this.errorMessage.set(getApiError(err)),
+        error: (err) => {
+          this.submitting.set(false);
+          this.errorMessage.set(getApiError(err));
+        },
       });
     }
   }

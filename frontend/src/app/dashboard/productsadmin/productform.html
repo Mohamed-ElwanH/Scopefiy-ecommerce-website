@@ -16,7 +16,13 @@
   </div>
   <div class="form-field">
     <label>Price</label>
-    <input type="number" min="0" formControlName="price" required />
+    <input type="number" min="0.01" formControlName="price" required />
+    @if (
+      productForm.controls.price.invalid &&
+      (productForm.controls.price.touched || productForm.controls.price.dirty)
+    ) {
+      <small class="field-error">Price must be greater than 0</small>
+    }
   </div>
   <div class="form-field">
     <label>Stock</label>
@@ -79,8 +85,8 @@
   </label>
 
   <div>
-    <button type="submit" class="btn btn-primary">
-      {{ editingId ? 'Save changes' : 'Create product' }}
+    <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+      {{ submitting() ? 'Saving...' : editingId ? 'Save changes' : 'Create product' }}
     </button>
   </div>
 </form>

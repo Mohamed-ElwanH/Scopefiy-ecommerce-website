@@ -36,13 +36,13 @@ import { Policies } from './layout/staticpages/policies';
 import { Shippingcosts } from './layout/staticpages/shippingcosts';
 
 export const routes: Routes = [
-  { path: 'login', component: Login },
-
   {
     path: '',
     component: Layout,
     children: [
       { path: '', redirectTo: 'home', pathMatch: 'full' },
+      //same layout wrapper (navbar/main card) as signup
+      { path: 'login', component: Login },
       { path: 'home', component: layoutHome },
       {
         path: 'products-list',
