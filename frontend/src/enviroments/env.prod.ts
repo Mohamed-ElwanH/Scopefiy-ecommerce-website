@@ -1,7 +1,6 @@
 export const environment = {
-  // DEPLOY PLACEHOLDER - replace YOUR-API with the deployed API base URL
-  // after the backend is live (Render/other). Same host serves /uploads.
-  apiURL: 'https://YOUR-API.onrender.com/api/',
-  staticURL: 'https://YOUR-API.onrender.com/uploads/',
+  // API deployed on Vercel (project: ecommerce-project) - same host serves /uploads.
+  apiURL: 'https://ecommerce-project-ashen-two.vercel.app/api/',
+  staticURL: 'https://ecommerce-project-ashen-two.vercel.app/uploads/',
   production: true,
 };
