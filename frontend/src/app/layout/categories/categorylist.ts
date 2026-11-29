@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CategoryService } from '../../core/services/category-service';
 import { SubCategoryService } from '../../core/services/subCategory-service';
@@ -17,28 +17,24 @@ export class Categorylist implements OnInit {
     private _categoryService: CategoryService,
     private _subCategoryService: SubCategoryService,
   ) {}
-  categories: ICategory[] = [];
-  subCategories: ISubCategory[] = [];
-  errorMessage = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  categories = signal<ICategory[]>([]);
+  subCategories = signal<ISubCategory[]>([]);
+  errorMessage = signal('');
 
   ngOnInit(): void {
     this._categoryService.getAllCategories().subscribe({
-      next: (res) =>
-        (this.categories = res.data.filter(
-          (c) => c.isActive && !c.isDeleted,
-        )),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      //the server already filters deleted/inactive ones (M1)
+      next: (res) => this.categories.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
     this._subCategoryService.getAllSubCategories().subscribe({
-      next: (res) =>
-        (this.subCategories = res.data.filter(
-          (s) => s.isActive && !s.isDeleted,
-        )),
+      next: (res) => this.subCategories.set(res.data),
       error: (err) => console.log(err),
     });
   }
 
   subCategoriesOf(categoryId: string) {
-    return this.subCategories.filter((s) => s.category === categoryId);
+    return this.subCategories().filter((s) => s.category === categoryId);
   }
 }

@@ -1,10 +1,10 @@
 <h1>Testimonial moderation</h1>
 
-@if (successMessage) {
-  <p class="alert alert-success">{{ successMessage }}</p>
+@if (successMessage()) {
+  <p class="alert alert-success">{{ successMessage() }}</p>
 }
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 <table>
@@ -18,7 +18,7 @@
     </tr>
   </thead>
   <tbody>
-    @for (testimonial of testimonials; track testimonial) {
+    @for (testimonial of testimonials(); track testimonial._id) {
       <tr>
         <td>{{ testimonial.name }}</td>
         <td>{{ testimonial.message }}</td>

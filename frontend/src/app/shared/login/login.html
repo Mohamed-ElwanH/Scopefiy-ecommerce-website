@@ -9,8 +9,8 @@
     <label for="password">Password</label>
     <input formControlName="password" type="password" id="password" placeholder="Password" />
   </div>
-  @if (errorMessage) {
-    <p class="alert alert-danger">{{ errorMessage }}</p>
+  @if (errorMessage()) {
+    <p class="alert alert-danger">{{ errorMessage() }}</p>
   }
   <button type="submit" class="btn btn-primary">Submit</button>
 </form>

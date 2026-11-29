@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../core/services/user-service';
@@ -13,21 +13,22 @@ import { getApiError } from '../../core/utils/get-api-error';
 })
 export class Userlist implements OnInit {
   constructor(private _userService: UserService) {}
-  users: IUser[] = [];
-  errorMessage = '';
-  successMessage = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  users = signal<IUser[]>([]);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   ngOnInit(): void {
     this._userService.getAllUsers().subscribe({
-      next: (res) => (this.users = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.users.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   //ban/unban - blocked users cannot place orders
   toggleBlock(user: IUser) {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     const blocking = !user.isBlocked;
     if (
       !confirm(
@@ -40,10 +41,14 @@ export class Userlist implements OnInit {
     }
     this._userService.setUserBlocked(user._id, blocking).subscribe({
       next: (res) => {
-        this.successMessage = res.message;
-        user.isBlocked = res.data.isBlocked;
+        this.successMessage.set(res.message);
+        this.users.update((list) =>
+          list.map((u) =>
+            u._id === user._id ? { ...u, isBlocked: res.data.isBlocked } : u,
+          ),
+        );
       },
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

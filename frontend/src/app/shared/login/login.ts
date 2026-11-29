@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth-service';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -19,14 +19,14 @@ export class Login {
     private _router: Router,
   ) {}
 
-  errorMessage = '';
+  errorMessage = signal('');
 
   loginForm = new FormGroup({
     name: new FormControl(''),
     password: new FormControl(''),
   });
   login() {
-    this.errorMessage = '';
+    this.errorMessage.set('');
     this._authService.login(this.loginForm.value as ILoginData).subscribe({
       next: () => {
         //wait for the guest cart to reach the server before moving on,
@@ -36,7 +36,7 @@ export class Login {
           error: () => this.afterLogin(),
         });
       },
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
   private afterLogin() {

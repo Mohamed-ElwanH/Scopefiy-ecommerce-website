@@ -12,8 +12,8 @@
   <button type="submit" class="btn btn-primary" style="align-self: end">Apply</button>
 </form>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 @if (stats) {
@@ -31,11 +31,11 @@
       <span>Items sold</span>
     </div>
   </div>
-} @else if (report) {
+} @else if (report()) {
   <p class="alert alert-warning">No sales in the selected period.</p>
 }
 
-@if (report?.topProducts?.length) {
+@if (report()?.topProducts?.length) {
   <h2>Top products</h2>
   <table>
     <thead>
@@ -46,7 +46,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (product of report.topProducts; track product) {
+      @for (product of report()?.topProducts ?? []; track product._id) {
         <tr>
           <td>{{ product.name }}</td>
           <td>{{ product.revenue | number: '1.2-2' }}</td>
@@ -57,7 +57,7 @@
   </table>
 }
 
-@if (report?.topUsers?.length) {
+@if (report()?.topUsers?.length) {
   <h2>Top customers</h2>
   <table>
     <thead>
@@ -68,7 +68,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (user of report.topUsers; track user) {
+      @for (user of report()?.topUsers ?? []; track user._id) {
         <tr>
           <td>{{ user.name }}</td>
           <td>{{ user.totalSpent | number: '1.2-2' }}</td>
@@ -79,7 +79,7 @@
   </table>
 }
 
-@if (report?.monthlySales?.length) {
+@if (report()?.monthlySales?.length) {
   <h2>Monthly sales</h2>
   <table>
     <thead>
@@ -91,7 +91,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (month of report.monthlySales; track month) {
+      @for (month of report()?.monthlySales ?? []; track month._id) {
         <tr>
           <td>{{ monthDate(month._id) | date: 'MMMM y' }}</td>
           <td>{{ month.totalRevenue | number: '1.2-2' }}</td>

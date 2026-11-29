@@ -1,17 +1,17 @@
 <h1>Categories</h1>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 <div class="grid">
-  @for (category of categories; track category) {
+  @for (category of categories(); track category._id) {
     <div class="card">
       <div class="card-body">
         <h3>{{ category.name }}</h3>
         @if (subCategoriesOf(category._id).length) {
           <ul>
-            @for (sub of subCategoriesOf(category._id); track sub) {
+            @for (sub of subCategoriesOf(category._id); track sub._id) {
               <li>{{ sub.name }}</li>
             }
           </ul>

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { OrderService } from '../../core/services/order-service';
@@ -13,13 +13,14 @@ import { getApiError } from '../../core/utils/get-api-error';
 })
 export class Ordershistory implements OnInit {
   constructor(private _orderService: OrderService) {}
-  orders: IOrder[] = [];
-  errorMessage = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  orders = signal<IOrder[]>([]);
+  errorMessage = signal('');
 
   ngOnInit(): void {
     this._orderService.getUserOrdersHistory().subscribe({
-      next: (res) => (this.orders = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.orders.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
@@ -30,11 +31,17 @@ export class Ordershistory implements OnInit {
   }
 
   cancelOrder(order: IOrder) {
-    this.errorMessage = '';
+    this.errorMessage.set('');
     if (!confirm('Cancel this order?')) return;
     this._orderService.cancelOrder(order._id).subscribe({
-      next: (res) => (order.status = res.data.status),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => {
+        this.orders.update((list) =>
+          list.map((o) =>
+            o._id === order._id ? { ...o, status: res.data.status } : o,
+          ),
+        );
+      },
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

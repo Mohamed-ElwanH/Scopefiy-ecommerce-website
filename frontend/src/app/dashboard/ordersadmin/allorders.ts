@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { OrderService } from '../../core/services/order-service';
@@ -18,42 +18,44 @@ import { getApiError } from '../../core/utils/get-api-error';
 })
 export class Allorders implements OnInit {
   constructor(private _orderService: OrderService) {}
-  orders: IOrder[] = [];
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  orders = signal<IOrder[]>([]);
   statuses: TOrderStatus[] = ORDER_STATUSES;
   filterCtrl = new FormControl('');
-  statusFilter = '';
-  errorMessage = '';
-  successMessage = '';
+  statusFilter = signal('');
+  errorMessage = signal('');
+  successMessage = signal('');
 
   ngOnInit(): void {
-    this.filterCtrl.valueChanges.subscribe((v) => (this.statusFilter = v || ''));
+    this.filterCtrl.valueChanges.subscribe((v) => this.statusFilter.set(v || ''));
     this.load();
   }
 
   load() {
     this._orderService.getAllOrdersHistory().subscribe({
-      next: (res) => (this.orders = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.orders.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   productName = orderProductName;
 
-  get filteredOrders(): IOrder[] {
-    if (!this.statusFilter) return this.orders;
-    return this.orders.filter((o) => o.status === this.statusFilter);
+  filteredOrders(): IOrder[] {
+    const status = this.statusFilter();
+    if (!status) return this.orders();
+    return this.orders().filter((o) => o.status === status);
   }
 
   onStatusChange(order: IOrder, e: any) {
     order.status = e.target.value;
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     this._orderService.updateOrderStatus(order._id, order.status).subscribe({
       next: (res) => {
-        this.successMessage = res.message;
+        this.successMessage.set(res.message);
       },
       error: (err) => {
-        this.errorMessage = getApiError(err);
+        this.errorMessage.set(getApiError(err));
         this.load(); //restore the real status
       },
     });

@@ -9,7 +9,7 @@
     style="width: auto"
   >
     <option value="">All</option>
-    @for (category of categories; track category) {
+    @for (category of categories(); track category._id) {
       <option [value]="category._id">{{ category.name }}</option>
     }
   </select>
@@ -26,7 +26,7 @@
 </div>
 
 <div class="grid">
-  @for (product of filteredProducts; track product) {
+  @for (product of filteredProducts(); track product._id) {
     <app-product [myProduct]="product"></app-product>
   } @empty {
     <p>No products found.</p>

@@ -1,15 +1,15 @@
 <h1>Testimonials</h1>
 
-@if (successMessage) {
+@if (successMessage()) {
   <p class="alert alert-success">Thank you! Your testimonial was submitted and is awaiting approval.</p>
 }
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
-@if (testimonials.length) {
+@if (testimonials().length) {
   <div class="grid">
-    @for (testimonial of testimonials; track testimonial) {
+    @for (testimonial of testimonials(); track testimonial._id) {
       <div class="card">
         <div class="card-body">
           <strong>{{ testimonial.name }}</strong>

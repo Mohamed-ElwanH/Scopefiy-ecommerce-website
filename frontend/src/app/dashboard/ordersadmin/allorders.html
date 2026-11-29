@@ -1,10 +1,10 @@
 <h1>All orders</h1>
 
-@if (successMessage) {
-  <p class="alert alert-success">{{ successMessage }}</p>
+@if (successMessage()) {
+  <p class="alert alert-success">{{ successMessage() }}</p>
 }
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 <div class="toolbar">
@@ -17,8 +17,8 @@
   </select>
 </div>
 
-@if (filteredOrders.length) {
-  @for (order of filteredOrders; track order) {
+@if (filteredOrders().length) {
+  @for (order of filteredOrders(); track order._id) {
     <div class="order">
       <div class="toolbar">
         <strong>Order {{ order._id.slice(-6) }}</strong>

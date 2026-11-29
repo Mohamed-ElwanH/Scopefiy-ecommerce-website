@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { CartService } from '../../core/services/cart-service';
@@ -19,10 +19,11 @@ export class Cartpage implements OnInit {
     private _authService: AuthService,
   ) {}
   isLoggedIn = false;
-  items: ICartItem[] = []; //server cart rows (product populated)
-  guestItems: IGuestCartItem[] = []; //localStorage cart rows
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  items = signal<ICartItem[]>([]); //server cart rows (product populated)
+  guestItems = signal<IGuestCartItem[]>([]); //localStorage cart rows
   staticURL = environment.staticURL;
-  errorMessage = '';
+  errorMessage = signal('');
 
   ngOnInit(): void {
     //validates expiry - an expired token must not hit the server cart
@@ -30,25 +31,25 @@ export class Cartpage implements OnInit {
     if (this.isLoggedIn) {
       this.loadCart();
     } else {
-      this.guestItems = this._cartService.getGuestCart();
+      this.guestItems.set(this._cartService.getGuestCart());
     }
   }
 
   loadCart() {
     this._cartService.getCart().subscribe({
-      next: (res) => (this.items = res.data.items || []),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.items.set(res.data.items || []),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   //items whose price is unchanged: these proceed to checkout automatically
   get readyItems(): ICartItem[] {
-    return this.items.filter((i) => !i.isPriceChanged);
+    return this.items().filter((i) => !i.isPriceChanged);
   }
 
   //items whose price changed since they were added: held back until confirmed
   get priceChangedItems(): ICartItem[] {
-    return this.items.filter((i) => i.isPriceChanged);
+    return this.items().filter((i) => i.isPriceChanged);
   }
 
   readyTotal(): number {
@@ -56,7 +57,7 @@ export class Cartpage implements OnInit {
   }
 
   guestTotal(): number {
-    return this.guestItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    return this.guestItems().reduce((sum, i) => sum + i.price * i.quantity, 0);
   }
 
   productImage(item: ICartItem) {
@@ -71,7 +72,7 @@ export class Cartpage implements OnInit {
       .updateItemQuantity(item.product._id, item.quantity)
       .subscribe({
         next: () => this.loadCart(),
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
   }
 
@@ -79,19 +80,19 @@ export class Cartpage implements OnInit {
     item.quantity = Number(e.target.value);
     if (item.quantity < 1) item.quantity = 1;
     this._cartService.updateItemQuantity(item.productId, item.quantity);
-    this.guestItems = this._cartService.getGuestCart();
+    this.guestItems.set(this._cartService.getGuestCart());
   }
 
   remove(item: ICartItem) {
     this._cartService.removeItem(item.product._id).subscribe({
       next: () => this.loadCart(),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   removeGuest(item: IGuestCartItem) {
     this._cartService.removeItem(item.productId);
-    this.guestItems = this._cartService.getGuestCart();
+    this.guestItems.set(this._cartService.getGuestCart());
   }
 
   //the server kept the old price after an admin changed it;
@@ -99,7 +100,7 @@ export class Cartpage implements OnInit {
   confirmPrice(item: ICartItem) {
     this._cartService.confirmPriceChange(item.product._id).subscribe({
       next: () => this.loadCart(),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

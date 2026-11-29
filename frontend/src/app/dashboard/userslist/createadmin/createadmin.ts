@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { UserService } from '../../../core/services/user-service';
 import { ICreateUserData } from '../../../core/models/user.model';
@@ -17,21 +17,21 @@ export class Createadmin {
     password: new FormControl(''),
     gender: new FormControl('male'),
   });
-  successMessage = '';
-  errorMessage = '';
+  successMessage = signal('');
+  errorMessage = signal('');
 
   submit() {
-    this.successMessage = '';
-    this.errorMessage = '';
+    this.successMessage.set('');
+    this.errorMessage.set('');
     //POST /user/admin (createUser would create a plain 'user' role account)
     this._userService
       .createAdmin(this.adminForm.value as ICreateUserData)
       .subscribe({
         next: (res) => {
-          this.successMessage = res.message;
+          this.successMessage.set(res.message);
           this.adminForm.setValue({ name: '', password: '', gender: 'male' });
         },
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
   }
 }

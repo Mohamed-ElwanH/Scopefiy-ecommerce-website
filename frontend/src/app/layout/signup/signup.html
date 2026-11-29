@@ -16,14 +16,14 @@
       <option value="female">Female</option>
     </select>
   </div>
-  @if (successMessage) {
+  @if (successMessage()) {
     <p class="alert alert-success">
-      {{ successMessage }} -
+      {{ successMessage() }} -
       <a (click)="goToLogin()" style="cursor: pointer">Login</a>
     </p>
   }
-  @if (errorMessage) {
-    <p class="alert alert-danger">{{ errorMessage }}</p>
+  @if (errorMessage()) {
+    <p class="alert alert-danger">{{ errorMessage() }}</p>
   }
   <button type="submit" class="btn btn-primary">Signup</button>
 </form>

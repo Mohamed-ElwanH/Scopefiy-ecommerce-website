@@ -1,10 +1,10 @@
 <h1>Checkout</h1>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
-@if (!addresses.length) {
+@if (!addresses().length) {
   <p class="alert alert-warning">
     You have no saved addresses yet - add one in your account first.
     <a routerLink="/account">My account</a>
@@ -12,7 +12,7 @@
 } @else {
   <h3>Delivery address</h3>
   <div class="addresses" [formGroup]="addressForm">
-    @for (address of addresses; track address) {
+    @for (address of addresses(); track address._id) {
       <label class="address-option">
         <input
           type="radio"
@@ -61,10 +61,10 @@
     </tbody>
   </table>
   <h3>Total: {{ total() | number: '1.2-2' }} EGP</h3>
-  <button class="btn btn-primary" (click)="placeOrder()" [disabled]="placing || !addresses.length">
-    {{ placing ? 'Placing order...' : 'Place order' }}
+  <button class="btn btn-primary" (click)="placeOrder()" [disabled]="placing() || !addresses().length">
+    {{ placing() ? 'Placing order...' : 'Place order' }}
   </button>
-} @else if (cart?.items?.length) {
+} @else if (cart()?.items?.length) {
   <p>Nothing ready for checkout - see the <a routerLink="/cart">Cart</a>.</p>
 } @else {
   <p>Your cart is empty - browse products</p>

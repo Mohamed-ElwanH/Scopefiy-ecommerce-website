@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { TestimonialService } from '../../core/services/testimonial-service';
 import { ITestimonial } from '../../core/models/testimonial.model';
@@ -12,9 +12,10 @@ import { getApiError } from '../../core/utils/get-api-error';
 })
 export class Testimonialmoderation implements OnInit {
   constructor(private _testimonialService: TestimonialService) {}
-  testimonials: ITestimonial[] = [];
-  errorMessage = '';
-  successMessage = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  testimonials = signal<ITestimonial[]>([]);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   ngOnInit(): void {
     this.load();
@@ -22,8 +23,8 @@ export class Testimonialmoderation implements OnInit {
 
   load() {
     this._testimonialService.getAllTestimonials().subscribe({
-      next: (res) => (this.testimonials = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.testimonials.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
@@ -41,14 +42,14 @@ export class Testimonialmoderation implements OnInit {
   }
 
   private act(call: () => any) {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     call().subscribe({
       next: (res: any) => {
-        this.successMessage = res.message;
+        this.successMessage.set(res.message);
         this.load();
       },
-      error: (err: any) => (this.errorMessage = getApiError(err)),
+      error: (err: any) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

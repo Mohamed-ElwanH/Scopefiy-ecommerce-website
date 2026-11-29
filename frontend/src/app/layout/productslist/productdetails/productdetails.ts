@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../core/services/product-service';
 import { IProduct } from '../../../core/models/product.model';
@@ -20,17 +20,18 @@ export class Productdetails implements OnInit {
     private _productService: ProductService,
     private _cartService: CartService,
   ) {}
-  myProduct: IProduct | null = null;
-  relatedProducts: IProduct[] = [];
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  myProduct = signal<IProduct | null>(null);
+  relatedProducts = signal<IProduct[]>([]);
   staticURL = environment.staticURL;
-  quantity = 1;
-  cartMessage = '';
-  added = false;
-  loadingRelated = false;
+  quantity = signal(1);
+  cartMessage = signal('');
+  added = signal(false);
+  loadingRelated = signal(false);
   firstParamEmission = true;
 
   ngOnInit(): void {
-    this.myProduct = this._activeRoute.snapshot.data['myProductResponse'].data;
+    this.myProduct.set(this._activeRoute.snapshot.data['myProductResponse'].data);
     this.loadRelated();
     //route params reuse the component, so refetch on slug change
     this._activeRoute.paramMap.subscribe((params) => {
@@ -40,12 +41,12 @@ export class Productdetails implements OnInit {
       }
       const slug = params.get('slug');
       if (!slug) return;
-      this.quantity = 1;
-      this.added = false;
-      this.cartMessage = '';
+      this.quantity.set(1);
+      this.added.set(false);
+      this.cartMessage.set('');
       this._productService.getProductBySlug(slug).subscribe({
         next: (res) => {
-          this.myProduct = res.data;
+          this.myProduct.set(res.data);
           this.loadRelated();
         },
         error: (err) => console.log(err),
@@ -54,7 +55,7 @@ export class Productdetails implements OnInit {
   }
 
   onQuantityChange(e: any) {
-    this.quantity = Number(e.target.value);
+    this.quantity.set(Number(e.target.value));
   }
 
   firstImage(product: IProduct) {
@@ -65,32 +66,36 @@ export class Productdetails implements OnInit {
 
   //related: same category, excluding the shown product
   private loadRelated() {
-    const current = this.myProduct;
+    const current = this.myProduct();
     if (!current) return;
-    this.loadingRelated = true;
+    this.loadingRelated.set(true);
     this._productService.getAllProducts().subscribe({
       next: (res) => {
-        this.relatedProducts = res.data
-          .filter(
-            (p) =>
-              p._id !== current._id &&
-              p.category === current.category &&
-              p.isActive &&
-              !p.isDeleted,
-          )
-          .slice(0, 4);
-        this.loadingRelated = false;
+        this.relatedProducts.set(
+          res.data
+            .filter(
+              (p) =>
+                p._id !== current._id &&
+                p.category === current.category &&
+                p.isActive &&
+                !p.isDeleted,
+            )
+            .slice(0, 4),
+        );
+        this.loadingRelated.set(false);
       },
-      error: () => (this.loadingRelated = false),
+      error: () => this.loadingRelated.set(false),
     });
   }
 
   addToCart() {
-    if (!this.myProduct) return;
-    this.added = false;
-    this._cartService.addItem(this.myProduct, this.quantity).subscribe({
-      next: () => (this.added = true),
-      error: (err) => (this.cartMessage = getApiError(err)),
-    });
+    if (!this.myProduct()) return;
+    this.added.set(false);
+    this._cartService
+      .addItem(this.myProduct()!, this.quantity())
+      .subscribe({
+        next: () => this.added.set(true),
+        error: (err) => this.cartMessage.set(getApiError(err)),
+      });
   }
 }

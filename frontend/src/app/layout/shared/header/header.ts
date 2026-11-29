@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth-service';
 import { CartService } from '../../../core/services/cart-service';
@@ -20,46 +20,42 @@ export class Header implements OnInit {
     private _categoryService: CategoryService,
     private _subCategoryService: SubCategoryService,
   ) {}
-  name = ''; //if name exists then there's someonelogged in and if not then not
-  isAdmin = false;
-  cartCount = 0;
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  name = signal(''); //if name exists then there's someonelogged in and if not then not
+  isAdmin = signal(false);
+  cartCount = signal(0);
   //the navbar is generated from the active categories/subcategories
-  categories: ICategory[] = [];
-  subCategories: ISubCategory[] = [];
+  categories = signal<ICategory[]>([]);
+  subCategories = signal<ISubCategory[]>([]);
 
   ngOnInit(): void {
     this._authService.returnUserData().subscribe({
       next: (data) => {
         if (data) {
-          this.name = data;
-          this.isAdmin = this._authService.checkIfLoginWithRole() === 'admin';
+          this.name.set(data);
+          this.isAdmin.set(this._authService.checkIfLoginWithRole() === 'admin');
         } else {
-          this.name = '';
-          this.isAdmin = false;
+          this.name.set('');
+          this.isAdmin.set(false);
         }
       },
     });
     this._cartService.returnCartCount().subscribe({
-      next: (count: number) => (this.cartCount = count),
+      next: (count: number) => this.cartCount.set(count),
     });
     this._categoryService.getAllCategories().subscribe({
-      next: (res) =>
-        (this.categories = res.data.filter(
-          (c) => c.isActive && !c.isDeleted,
-        )),
+      //the server already filters deleted/inactive ones (M1)
+      next: (res) => this.categories.set(res.data),
       error: (err) => console.log(err),
     });
     this._subCategoryService.getAllSubCategories().subscribe({
-      next: (res) =>
-        (this.subCategories = res.data.filter(
-          (s) => s.isActive && !s.isDeleted,
-        )),
+      next: (res) => this.subCategories.set(res.data),
       error: (err) => console.log(err),
     });
   }
 
   subCategoriesOf(categoryId: string) {
-    return this.subCategories.filter((s) => s.category === categoryId);
+    return this.subCategories().filter((s) => s.category === categoryId);
   }
 
   logout() {

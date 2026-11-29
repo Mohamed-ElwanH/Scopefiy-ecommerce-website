@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TestimonialService } from '../../core/services/testimonial-service';
@@ -16,9 +16,9 @@ import { getApiError } from '../../core/utils/get-api-error';
 })
 export class Testimoniallist implements OnInit {
   constructor(private _testimonialService: TestimonialService) {}
-  testimonials: ITestimonial[] = [];
-  errorMessage = '';
-  successMessage = '';
+  testimonials = signal<ITestimonial[]>([]);
+  errorMessage = signal('');
+  successMessage = signal('');
 
   testimonialForm = new FormGroup({
     name: new FormControl(''),
@@ -31,22 +31,22 @@ export class Testimoniallist implements OnInit {
 
   loadApproved() {
     this._testimonialService.getApprovedTestimonials().subscribe({
-      next: (res) => (this.testimonials = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+      next: (res) => this.testimonials.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   submit() {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     this._testimonialService
       .createTestimonial(this.testimonialForm.value as ICreateTestimonialData)
       .subscribe({
         next: () => {
-          this.successMessage = 'ok';
+          this.successMessage.set('ok');
           this.testimonialForm.setValue({ name: '', message: '' });
         },
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
   }
 }

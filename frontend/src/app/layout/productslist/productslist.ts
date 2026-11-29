@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product-service';
@@ -22,11 +22,12 @@ export class Productslist implements OnInit {
     private _subCategoryService: SubCategoryService,
     private _activeRoute: ActivatedRoute,
   ) {}
-  myProducts: IProduct[] = [];
-  categories: ICategory[] = [];
-  subCategories: ISubCategory[] = [];
-  selectedCategory = '';
-  selectedSubCategory = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  myProducts = signal<IProduct[]>([]);
+  categories = signal<ICategory[]>([]);
+  subCategories = signal<ISubCategory[]>([]);
+  selectedCategory = signal('');
+  selectedSubCategory = signal('');
   filters = new FormGroup({
     category: new FormControl(''),
     subCategory: new FormControl(''),
@@ -34,8 +35,8 @@ export class Productslist implements OnInit {
 
   ngOnInit(): void {
     this.filters.valueChanges.subscribe((v) => {
-      this.selectedCategory = v.category || '';
-      this.selectedSubCategory = v.subCategory || '';
+      this.selectedCategory.set(v.category || '');
+      this.selectedSubCategory.set(v.subCategory || '');
     });
     //arriving from the navbar/categories page passes ?category=&subCategory=;
     //subscribe (not snapshot) so switching categories in the navbar while
@@ -48,57 +49,51 @@ export class Productslist implements OnInit {
     });
     this._productService.getAllProducts().subscribe({
       next: (res) => {
-        //the list endpoint returns everything, so hide soft-deleted/hidden ones
-        this.myProducts = res.data.filter((p) => p.isActive && !p.isDeleted);
+        //the server already filters deleted/inactive ones (M1)
+        this.myProducts.set(res.data);
       },
       error: (err) => console.log(err),
     });
     this._categoryService.getAllCategories().subscribe({
-      next: (res) =>
-        (this.categories = res.data.filter(
-          (c) => c.isActive && !c.isDeleted,
-        )),
+      next: (res) => this.categories.set(res.data),
       error: (err) => console.log(err),
     });
     this._subCategoryService.getAllSubCategories().subscribe({
-      next: (res) =>
-        (this.subCategories = res.data.filter(
-          (s) => s.isActive && !s.isDeleted,
-        )),
+      next: (res) => this.subCategories.set(res.data),
       error: (err) => console.log(err),
     });
   }
 
   subCategoriesOfSelectedCategory() {
-    if (!this.selectedCategory) return [];
-    return this.subCategories.filter(
-      (s) => s.category === this.selectedCategory,
+    if (!this.selectedCategory()) return [];
+    return this.subCategories().filter(
+      (s) => s.category === this.selectedCategory(),
     );
   }
 
   onCategoryChange() {
     //a subcategory of another category may no longer apply
     if (
-      this.selectedSubCategory &&
+      this.selectedSubCategory() &&
       !this.subCategoriesOfSelectedCategory().some(
-        (s) => s._id === this.selectedSubCategory,
+        (s) => s._id === this.selectedSubCategory(),
       )
     ) {
-      this.selectedSubCategory = '';
+      this.selectedSubCategory.set('');
       this.filters.patchValue({ subCategory: '' });
     }
   }
 
-  get filteredProducts(): IProduct[] {
-    let products = this.myProducts;
-    if (this.selectedCategory) {
+  filteredProducts(): IProduct[] {
+    let products = this.myProducts();
+    if (this.selectedCategory()) {
       products = products.filter(
-        (p) => p.category === this.selectedCategory,
+        (p) => p.category === this.selectedCategory(),
       );
     }
-    if (this.selectedSubCategory) {
+    if (this.selectedSubCategory()) {
       products = products.filter((p) =>
-        (p.subCategory || []).includes(this.selectedSubCategory),
+        (p.subCategory || []).includes(this.selectedSubCategory()),
       );
     }
     return products;

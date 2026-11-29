@@ -1,23 +1,23 @@
 <h1>My account</h1>
 
 <div class="profile">
-  <p><strong>Name:</strong> {{ userName }}</p>
-  @if (userEmail) {
-    <p><strong>Email:</strong> {{ userEmail }}</p>
+  <p><strong>Name:</strong> {{ userName() }}</p>
+  @if (userEmail()) {
+    <p><strong>Email:</strong> {{ userEmail() }}</p>
   }
-  <p><strong>Role:</strong> {{ userRole }}</p>
+  <p><strong>Role:</strong> {{ userRole() }}</p>
   <a routerLink="/my-orders">My orders</a>
 </div>
 
 <h2>My addresses</h2>
-@if (successMessage) {
-  <p class="alert alert-success">{{ successMessage }}</p>
+@if (successMessage()) {
+  <p class="alert alert-success">{{ successMessage() }}</p>
 }
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
-@if (addresses.length) {
+@if (addresses().length) {
   <table>
     <thead>
       <tr>
@@ -28,9 +28,9 @@
       </tr>
     </thead>
     <tbody>
-      @for (address of addresses; track address) {
+      @for (address of addresses(); track address._id) {
         <tr>
-          @if (editingId === address._id) {
+          @if (editingId() === address._id) {
             <td colspan="4">
               <div class="edit-grid" [formGroup]="editForm">
                 <input type="text" formControlName="title" placeholder="Title" />

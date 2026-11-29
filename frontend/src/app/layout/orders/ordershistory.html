@@ -1,11 +1,11 @@
 <h1>My orders</h1>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
-@if (orders.length) {
-  @for (order of orders; track order) {
+@if (orders().length) {
+  @for (order of orders(); track order._id) {
     <div class="order">
       <div class="toolbar">
         <strong>Order {{ order._id.slice(-6) }}</strong>

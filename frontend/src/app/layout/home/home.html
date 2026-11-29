@@ -4,33 +4,33 @@
   <a routerLink="/products-list" class="btn btn-primary">Shop now</a>
 </section>
 
-@if (topSales.length) {
+@if (topSales().length) {
   <section>
     <h2>Top sales</h2>
     <div class="grid">
-      @for (product of topSales; track product) {
+      @for (product of topSales(); track product._id) {
         <app-product [myProduct]="product"></app-product>
       }
     </div>
   </section>
 }
 
-@if (newArrivals.length) {
+@if (newArrivals().length) {
   <section>
     <h2>New arrivals</h2>
     <div class="grid">
-      @for (product of newArrivals; track product) {
+      @for (product of newArrivals(); track product._id) {
         <app-product [myProduct]="product"></app-product>
       }
     </div>
   </section>
 }
 
-@if (testimonials.length) {
+@if (testimonials().length) {
   <section>
     <h2>What customers say</h2>
     <div class="grid">
-      @for (testimonial of testimonials; track testimonial) {
+      @for (testimonial of testimonials(); track testimonial._id) {
         <div class="card">
           <div class="card-body">
             <strong>{{ testimonial.name }}</strong>

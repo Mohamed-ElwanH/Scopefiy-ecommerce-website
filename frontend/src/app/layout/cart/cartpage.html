@@ -1,11 +1,11 @@
 <h1>Cart</h1>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 @if (isLoggedIn) {
-  @if (items.length) {
+  @if (items().length) {
     @if (readyItems.length) {
       <h2>Ready for checkout</h2>
       <table>
@@ -19,7 +19,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of readyItems; track item) {
+          @for (item of readyItems; track item._id) {
             <tr>
               <td>
                 @if (item.product) {
@@ -61,7 +61,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of priceChangedItems; track item) {
+          @for (item of priceChangedItems; track item._id) {
             <tr>
               <td>
                 @if (item.product) {
@@ -93,7 +93,7 @@
     <p>Your cart is empty - browse products</p>
   }
 } @else {
-  @if (guestItems.length) {
+  @if (guestItems().length) {
     <p class="alert alert-warning">
       You are shopping as a guest - <a routerLink="/login">Login</a> or
       <a routerLink="/signup">Sign-up</a> to check out (your cart will be merged).
@@ -109,7 +109,7 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of guestItems; track item) {
+        @for (item of guestItems(); track item.productId) {
           <tr>
             <td><a [routerLink]="['/products-list', item.slug]">{{ item.name }}</a></td>
             <td>{{ item.price | number: '1.2-2' }}</td>

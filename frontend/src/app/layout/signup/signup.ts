@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ICanComponentDeactivate } from '../../core/models/canComponentDeactivate.model';
 import { UserService } from '../../core/services/user-service';
@@ -28,19 +28,19 @@ export class Signup implements ICanComponentDeactivate {
     password: new FormControl(''),
     gender: new FormControl<'male' | 'female'>('male'),
   });
-  successMessage = '';
-  errorMessage = '';
+  successMessage = signal('');
+  errorMessage = signal('');
   onSubmit() {
-    this.successMessage = '';
-    this.errorMessage = '';
+    this.successMessage.set('');
+    this.errorMessage.set('');
     this._userService
       .createUser(this.myForm.value as ICreateUserData)
       .subscribe({
         next: (res) => {
-          this.successMessage = res.message;
+          this.successMessage.set(res.message);
           this.myForm.markAsPristine();
         },
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
   }
   goToLogin() {
