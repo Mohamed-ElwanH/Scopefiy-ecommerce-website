@@ -1,17 +1,22 @@
 @if (myProduct) {
-  <div class="card">
-    <img [src]="firstImage(myProduct)" [alt]="myProduct.name" />
-    <div class="card-body">
-      <h5 class="card-title">{{ myProduct.name }}</h5>
-      <p class="card-text">Price: {{ myProduct.price | number: '1.2-2' }} EGP</p>
-      @if (myProduct.stock === 0) {
-        <p class="card-text"><span class="badge">Out of stock</span></p>
-      } @else if (myProduct.stock <= 3) {
-        <p class="card-text">
-          <span class="badge">Only {{ myProduct.stock }} left</span>
-        </p>
-      }
-      <a [routerLink]="['/products-list', myProduct.slug]" class="btn btn-primary">More details</a>
-    </div>
+  <div class="card product-card">
+    <a
+      class="card-link"
+      [routerLink]="['/products-list', myProduct.slug]"
+      [attr.aria-label]="myProduct.name"
+    >
+      <img [src]="firstImage(myProduct)" [alt]="myProduct.name" />
+      <div class="card-body">
+        <h5 class="card-title">{{ myProduct.name }}</h5>
+        <p class="card-text">Price: {{ myProduct.price | number: '1.2-2' }} EGP</p>
+        @if (myProduct.stock === 0) {
+          <p class="card-text"><span class="badge">Out of stock</span></p>
+        } @else if (myProduct.stock <= 3) {
+          <p class="card-text">
+            <span class="badge">Only {{ myProduct.stock }} left</span>
+          </p>
+        }
+      </div>
+    </a>
   </div>
 }

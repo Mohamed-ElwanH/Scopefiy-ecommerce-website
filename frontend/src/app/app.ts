@@ -10,7 +10,7 @@ import { AuthService } from './core/services/auth-service';
   styleUrl: './app.css',
 })
 export class App implements OnInit {
-  protected readonly title = signal('mystore');
+  protected readonly title = signal('Scopefiy');
   constructor(private _authService: AuthService) {}
   ngOnInit(): void {
     this._authService.checkIfLogin();

@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
     <h1>About us</h1>
     <div class="static-page">
       <p>
-        Mystore is a small demo storefront built with Angular on the front end
+        Scopefiy is a small demo storefront built with Angular on the front end
         and Express + MongoDB on the back end. It exists as a learning project:
         a complete e-commerce flow from browsing categories to placing orders.
       </p>
