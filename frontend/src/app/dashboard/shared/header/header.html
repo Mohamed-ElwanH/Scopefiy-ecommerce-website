@@ -14,6 +14,14 @@
   </nav>
 
   <div class="sidebar-footer">
+    <button
+      type="button"
+      class="theme-btn"
+      (click)="toggleTheme()"
+      [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    >
+      {{ theme() === 'dark' ? '☀ Light' : '☾ Dark' }}
+    </button>
     <a routerLink="/home">View store</a>
     <button type="button" class="btn btn-sm sidebar-logout" (click)="logout()">Logout</button>
   </div>

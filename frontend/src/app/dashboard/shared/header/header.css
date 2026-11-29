@@ -76,6 +76,28 @@
   border-top: 1px solid color-mix(in srgb, var(--side-ink) 15%, var(--side-bg));
 }
 
+/* theme toggle: square outline on the dark ink, same style as the store */
+.theme-btn {
+  border: 1px solid color-mix(in srgb, var(--side-ink) 40%, var(--side-bg));
+  background: transparent;
+  color: var(--side-ink);
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: var(--radius);
+  text-align: left;
+  align-self: stretch;
+  transition:
+    border-color var(--speed) ease,
+    color var(--speed) ease;
+}
+
+.theme-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .sidebar-footer a {
   color: color-mix(in srgb, var(--side-ink) 70%, var(--side-bg));
   font-size: 13px;

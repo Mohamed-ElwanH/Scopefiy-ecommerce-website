@@ -9,5 +9,9 @@
 .dashboard-content {
   flex: 1;
   min-width: 0;
+  /* override the global main rule: start right after the sidebar */
+  max-width: none;
+  margin: 0;
+  width: auto;
   padding: var(--gutter);
 }
