@@ -1,5 +1,6 @@
 import {
   Component,
+  ElementRef,
   HostListener,
   OnInit,
   signal,
@@ -26,6 +27,7 @@ export class Header implements OnInit {
     private _categoryService: CategoryService,
     private _subCategoryService: SubCategoryService,
     private _themeService: ThemeService,
+    private _elementRef: ElementRef<HTMLElement>,
   ) {}
   //signals: in a zoneless app, subscribe() writes must schedule CD themselves
   name = signal(''); //if name exists then there's someonelogged in and if not then not
@@ -46,12 +48,16 @@ export class Header implements OnInit {
   }
 
   //Escape closes the mobile menu and any focused dropdown panel
-  //(blurring the link ends :focus-within for keyboard users)
+  //(blurring the link ends :focus-within for keyboard users).
+  //Only elements inside this header are blurred - never outside inputs.
   @HostListener('document:keydown.escape')
   onEscape() {
     this.closeMenu();
+    const headerEl = this._elementRef.nativeElement;
     const active = document.activeElement;
-    if (active instanceof HTMLElement) active.blur();
+    if (active instanceof HTMLElement && headerEl.contains(active)) {
+      active.blur();
+    }
   }
 
   ngOnInit(): void {

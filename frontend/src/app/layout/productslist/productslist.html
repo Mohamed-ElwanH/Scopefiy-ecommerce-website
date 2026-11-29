@@ -1,34 +1,91 @@
-<h1>Our Products</h1>
+<h1>All products</h1>
 
-<div class="toolbar filters" [formGroup]="filters">
-  <label for="category" style="margin: 0">Category</label>
-  <select
-    id="category"
-    formControlName="category"
-    (change)="onCategoryChange()"
-    style="width: auto"
-  >
-    <option value="">All</option>
-    @for (category of categories(); track category._id) {
-      <option [value]="category._id">{{ category.name }}</option>
-    }
-  </select>
+<div class="listing">
+  <!-- left filter panel (collapses on mobile) -->
+  <aside class="filters-panel" [class.open]="filtersOpen()">
+    <form [formGroup]="filters" class="filters-form">
+      <div class="form-field">
+        <label for="f-category">Category</label>
+        <select id="f-category" formControlName="category" (change)="onCategoryChange()">
+          <option value="">All</option>
+          @for (category of categories(); track category._id) {
+            <option [value]="category._id">{{ category.name }}</option>
+          }
+        </select>
+      </div>
 
-  @if (subCategoriesOfSelectedCategory().length) {
-    <label for="subCategory" style="margin: 0">Subcategory</label>
-    <select id="subCategory" formControlName="subCategory" style="width: auto">
-      <option value="">All</option>
-      @for (sub of subCategoriesOfSelectedCategory(); track sub) {
-        <option [value]="sub._id">{{ sub.name }}</option>
+      <div class="form-field">
+        <label for="f-subcategory">Subcategory</label>
+        <select id="f-subcategory" formControlName="subCategory">
+          <option value="">All</option>
+          @for (sub of subCategoriesOfSelectedCategory(); track sub._id) {
+            <option [value]="sub._id">{{ sub.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="f-price-min">Price min (EGP)</label>
+        <input id="f-price-min" type="number" min="0" formControlName="priceMin" />
+      </div>
+
+      <div class="form-field">
+        <label for="f-price-max">Price max (EGP)</label>
+        <input id="f-price-max" type="number" min="0" formControlName="priceMax" />
+      </div>
+
+      <div class="form-field">
+        <label for="f-availability">Availability</label>
+        <select id="f-availability" formControlName="availability">
+          <option value="all">All</option>
+          <option value="in">In stock only</option>
+          <option value="out">Out of stock</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-sm" (click)="clearFilters()">Clear filters</button>
+    </form>
+  </aside>
+
+  <!-- results -->
+  <div class="results">
+    <div class="toolbar results-bar">
+      <span class="result-count">{{ filteredProducts().length }} products</span>
+      @if (searchTerm().trim()) {
+        <span class="badge">
+          Search: “{{ searchTerm() }}”
+          <button type="button" class="clear-q" (click)="clearSearch()" aria-label="Clear search">✕</button>
+        </span>
       }
-    </select>
-  }
-</div>
+      <span class="spacer"></span>
+      <button type="button" class="btn btn-sm filters-toggle" (click)="toggleFilters()">
+        {{ filtersOpen() ? 'Hide filters' : 'Filters' }}
+      </button>
+      <div class="sort-box">
+        <label for="f-sort">Sort</label>
+        <select id="f-sort" formControlName="sort">
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price low to high</option>
+          <option value="price-desc">Price high to low</option>
+          <option value="name-asc">Name A-Z</option>
+        </select>
+      </div>
+    </div>
 
-<div class="grid">
-  @for (product of filteredProducts(); track product._id) {
-    <app-product [myProduct]="product"></app-product>
-  } @empty {
-    <p>No products found.</p>
-  }
+    @if (!productsLoaded()) {
+      <div class="grid">
+        @for (i of [0, 1, 2, 3, 4, 5, 6, 7]; track i) {
+          <div class="skeleton skeleton-card"></div>
+        }
+      </div>
+    } @else if (filteredProducts().length) {
+      <div class="grid">
+        @for (product of filteredProducts(); track product._id) {
+          <app-product [myProduct]="product"></app-product>
+        }
+      </div>
+    } @else {
+      <p>No products match your filters.</p>
+    }
+  </div>
 </div>

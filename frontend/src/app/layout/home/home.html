@@ -1,10 +1,10 @@
 <section class="hero">
-  <p class="eyebrow">Scopefiy</p>
+  <p class="eyebrow">Curated store</p>
   <h1>Browse less.<br />Find exactly what you need.</h1>
   <p class="hero-tagline">
     A small, considered storefront - curated products, clear prices, no noise.
   </p>
-  <form class="hero-search" (submit)="search()">
+  <form class="hero-search" (submit)="$event.preventDefault(); search()">
     <input
       type="search"
       placeholder="Search products..."
@@ -37,18 +37,18 @@
     </div>
     <a routerLink="/products-list" class="view-all">View all →</a>
   </div>
-  @if (topSales().length) {
+  @if (!topSalesLoaded()) {
+    <div class="grid">
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+    </div>
+  } @else if (topSales().length) {
     <div class="grid">
       @for (product of topSales(); track product._id) {
         <app-product [myProduct]="product"></app-product>
       }
-    </div>
-  } @else {
-    <div class="grid">
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
     </div>
   }
 </section>
@@ -61,23 +61,23 @@
     </div>
     <a routerLink="/products-list" class="view-all">View all →</a>
   </div>
-  @if (newArrivals().length) {
+  @if (!newArrivalsLoaded()) {
+    <div class="grid">
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+      <div class="skeleton" style="height: 280px"></div>
+    </div>
+  } @else if (newArrivals().length) {
     <div class="grid">
       @for (product of newArrivals(); track product._id) {
         <app-product [myProduct]="product"></app-product>
       }
     </div>
-  } @else {
-    <div class="grid">
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
-      <div class="skeleton" style="height: 280px"></div>
-    </div>
   }
 </section>
 
-@if (testimonials().length) {
+@if (testimonialsLoaded() && testimonials().length) {
   <section class="home-section">
     <div class="section-head">
       <div>

@@ -1,6 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, OnInit, computed, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import {
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+} from '@angular/forms';
 import { ProductService } from '../../core/services/product-service';
 import { IProduct } from '../../core/models/product.model';
 import { Product } from './product/product';
@@ -8,6 +12,9 @@ import { CategoryService } from '../../core/services/category-service';
 import { SubCategoryService } from '../../core/services/subCategory-service';
 import { ICategory } from '../../core/models/category.model';
 import { ISubCategory } from '../../core/models/subCategory.model';
+
+type Availability = 'all' | 'in' | 'out';
+type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'name-asc';
 
 @Component({
   imports: [Product, ReactiveFormsModule],
@@ -21,6 +28,7 @@ export class Productslist implements OnInit {
     private _categoryService: CategoryService,
     private _subCategoryService: SubCategoryService,
     private _activeRoute: ActivatedRoute,
+    private _router: Router,
   ) {}
   //signals: in a zoneless app, subscribe() writes must schedule CD themselves
   myProducts = signal<IProduct[]>([]);
@@ -28,21 +36,37 @@ export class Productslist implements OnInit {
   subCategories = signal<ISubCategory[]>([]);
   selectedCategory = signal('');
   selectedSubCategory = signal('');
+  priceMin = signal<number | null>(null);
+  priceMax = signal<number | null>(null);
+  availability = signal<Availability>('all');
+  sort = signal<SortKey>('featured');
+  searchTerm = signal(''); //from ?q=, filters by name (case-insensitive)
+  filtersOpen = signal(false); //mobile filter panel
+  productsLoaded = signal(false);
+
   filters = new FormGroup({
     category: new FormControl(''),
     subCategory: new FormControl(''),
+    priceMin: new FormControl(''),
+    priceMax: new FormControl(''),
+    availability: new FormControl<Availability>('all'),
+    sort: new FormControl<SortKey>('featured'),
   });
 
   ngOnInit(): void {
     this.filters.valueChanges.subscribe((v) => {
       this.selectedCategory.set(v.category || '');
       this.selectedSubCategory.set(v.subCategory || '');
+      this.priceMin.set(this.toPrice(v.priceMin));
+      this.priceMax.set(this.toPrice(v.priceMax));
+      this.availability.set(v.availability || 'all');
+      this.sort.set(v.sort || 'featured');
     });
-    //arriving from the navbar/categories page passes ?category=&subCategory=;
-    //subscribe (not snapshot) so switching categories in the navbar while
-    //already on this page re-filters
+    //arriving from the navbar/categories/hero passes ?category=&subCategory=&q=;
+    //subscribe (not snapshot) so param changes while on this page re-filter
     this._activeRoute.queryParamMap.subscribe((params) => {
-      this.filters.setValue({
+      this.searchTerm.set(params.get('q') || '');
+      this.filters.patchValue({
         category: params.get('category') || '',
         subCategory: params.get('subCategory') || '',
       });
@@ -51,8 +75,9 @@ export class Productslist implements OnInit {
       next: (res) => {
         //the server already filters deleted/inactive ones (M1)
         this.myProducts.set(res.data);
+        this.productsLoaded.set(true);
       },
-      error: (err) => console.log(err),
+      error: () => this.productsLoaded.set(true),
     });
     this._categoryService.getAllCategories().subscribe({
       next: (res) => this.categories.set(res.data),
@@ -62,6 +87,13 @@ export class Productslist implements OnInit {
       next: (res) => this.subCategories.set(res.data),
       error: (err) => console.log(err),
     });
+  }
+
+  private toPrice(value: string | null | undefined): number | null {
+    const n = Number(value);
+    return value !== null && value !== '' && Number.isFinite(n) && n >= 0
+      ? n
+      : null;
   }
 
   subCategoriesOfSelectedCategory() {
@@ -79,23 +111,72 @@ export class Productslist implements OnInit {
         (s) => s._id === this.selectedSubCategory(),
       )
     ) {
-      this.selectedSubCategory.set('');
       this.filters.patchValue({ subCategory: '' });
     }
   }
 
-  filteredProducts(): IProduct[] {
-    let products = this.myProducts();
-    if (this.selectedCategory()) {
-      products = products.filter(
-        (p) => p.category === this.selectedCategory(),
-      );
-    }
-    if (this.selectedSubCategory()) {
-      products = products.filter((p) =>
-        (p.subCategory || []).includes(this.selectedSubCategory()),
-      );
-    }
-    return products;
+  clearFilters() {
+    this.filters.patchValue({
+      category: '',
+      subCategory: '',
+      priceMin: '',
+      priceMax: '',
+      availability: 'all',
+      sort: 'featured',
+    });
   }
+
+  //remove ?q= from the URL (the queryParamMap subscription updates the signal)
+  clearSearch() {
+    this._router.navigate([], {
+      relativeTo: this._activeRoute,
+      queryParams: { q: null },
+      queryParamsHandling: 'merge',
+    });
+  }
+
+  toggleFilters() {
+    this.filtersOpen.update((open) => !open);
+  }
+
+  //all filtering and sorting is client-side over the one loaded list
+  readonly filteredProducts = computed(() => {
+    let products = this.myProducts();
+
+    const category = this.selectedCategory();
+    if (category) {
+      products = products.filter((p) => p.category === category);
+    }
+
+    const sub = this.selectedSubCategory();
+    if (sub) {
+      products = products.filter((p) => (p.subCategory || []).includes(sub));
+    }
+
+    const q = this.searchTerm().trim().toLowerCase();
+    if (q) {
+      products = products.filter((p) => p.name.toLowerCase().includes(q));
+    }
+
+    const min = this.priceMin();
+    if (min !== null) products = products.filter((p) => p.price >= min);
+    const max = this.priceMax();
+    if (max !== null) products = products.filter((p) => p.price <= max);
+
+    const availability = this.availability();
+    if (availability === 'in') products = products.filter((p) => p.stock > 0);
+    else if (availability === 'out')
+      products = products.filter((p) => p.stock === 0);
+
+    const sort = this.sort();
+    if (sort === 'price-asc')
+      products = [...products].sort((a, b) => a.price - b.price);
+    else if (sort === 'price-desc')
+      products = [...products].sort((a, b) => b.price - a.price);
+    else if (sort === 'name-asc')
+      products = [...products].sort((a, b) => a.name.localeCompare(b.name));
+    // 'featured' keeps the server order
+
+    return products;
+  });
 }

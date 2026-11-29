@@ -1,5 +1,4 @@
 import { Component, OnInit, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product-service';
 import { IProduct } from '../../core/models/product.model';
@@ -10,7 +9,7 @@ import { CategoryService } from '../../core/services/category-service';
 import { ICategory } from '../../core/models/category.model';
 
 @Component({
-  imports: [Product, RouterLink, DecimalPipe],
+  imports: [Product, RouterLink],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
@@ -28,6 +27,10 @@ export class Home implements OnInit {
   testimonials = signal<ITestimonial[]>([]);
   categories = signal<ICategory[]>([]);
   searchQuery = signal('');
+  //loaded flags: skeletons only until the request settles (next OR error)
+  topSalesLoaded = signal(false);
+  newArrivalsLoaded = signal(false);
+  testimonialsLoaded = signal(false);
 
   ngOnInit(): void {
     this._productService.getAllProducts().subscribe({
@@ -36,12 +39,18 @@ export class Home implements OnInit {
         const visible = res.data;
         this.topSales.set(visible.filter((p) => p.isTopSale).slice(0, 4));
         this.newArrivals.set(visible.filter((p) => p.isNewArrival).slice(0, 4));
+        this.topSalesLoaded.set(true);
+        this.newArrivalsLoaded.set(true);
       },
-      error: (err) => console.log(err),
+      error: () => {
+        this.topSalesLoaded.set(true);
+        this.newArrivalsLoaded.set(true);
+      },
     });
     this._testimonialService.getApprovedTestimonials().subscribe({
       next: (res) => this.testimonials.set(res.data.slice(0, 3)),
-      error: (err) => console.log(err),
+      error: () => this.testimonialsLoaded.set(true),
+      complete: () => this.testimonialsLoaded.set(true),
     });
     this._categoryService.getAllCategories().subscribe({
       next: (res) => this.categories.set(res.data),
