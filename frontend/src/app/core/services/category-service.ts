@@ -16,6 +16,10 @@ export class CategoryService {
   getAllCategories() {
     return this._http.get<ICategoriesResponse>(this.apiURL);
   }
+  //admin-only: unfiltered list, includes deleted/inactive (server M1)
+  getAllCategoriesAdmin() {
+    return this._http.get<ICategoriesResponse>(this.apiURL + '/all');
+  }
   getCategoryBySlug(slug: string) {
     return this._http.get<ICategoryResponse>(this.apiURL + `/${slug}`);
   }

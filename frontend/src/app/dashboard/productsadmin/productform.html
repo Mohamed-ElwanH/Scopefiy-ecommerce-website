@@ -1,8 +1,8 @@
 <a routerLink="/dashboard/products">← Back to products</a>
 <h1>{{ editingId ? 'Edit product' : 'Add product' }}</h1>
 
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
 <form [formGroup]="productForm" (ngSubmit)="submit()">
@@ -26,7 +26,7 @@
     <label>Category</label>
     <select formControlName="category" required>
       <option value="" disabled>Select category</option>
-      @for (category of categories; track category) {
+      @for (category of categories(); track category._id) {
         <option [value]="category._id">{{ category.name }}</option>
       }
     </select>
@@ -36,12 +36,12 @@
     @if (!productForm.value.category) {
       <small>Select a category first</small>
     }
-    @for (sub of subCategoriesOfSelectedCategory; track sub) {
+    @for (sub of subCategoriesOfSelectedCategory; track sub._id) {
       <label style="font-weight: 400">
         <input
           type="checkbox"
           [value]="sub._id"
-          [checked]="selectedSubCategories.includes(sub._id)"
+          [checked]="selectedSubCategories().includes(sub._id)"
           (change)="toggleSub(sub._id, $any($event.target).checked)"
         />
         {{ sub.name }}

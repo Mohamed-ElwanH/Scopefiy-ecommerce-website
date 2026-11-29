@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { ProductService } from '../../core/services/product-service';
@@ -19,29 +19,31 @@ export class Productadminlist implements OnInit {
     private _productService: ProductService,
     private _categoryService: CategoryService,
   ) {}
-  products: IProduct[] = [];
-  categories: ICategory[] = [];
-  errorMessage = '';
-  successMessage = '';
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  products = signal<IProduct[]>([]);
+  categories = signal<ICategory[]>([]);
+  errorMessage = signal('');
+  successMessage = signal('');
   staticURL = environment.staticURL;
 
   ngOnInit(): void {
     this.load();
-    this._categoryService.getAllCategories().subscribe({
-      next: (res) => (this.categories = res.data),
+    this._categoryService.getAllCategoriesAdmin().subscribe({
+      next: (res) => this.categories.set(res.data),
       error: (err) => console.log(err),
     });
   }
 
   load() {
-    this._productService.getAllProducts().subscribe({
-      next: (res) => (this.products = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+    //admin list: unfiltered so deleted/inactive products stay manageable
+    this._productService.getAllProductsAdmin().subscribe({
+      next: (res) => this.products.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   categoryName(categoryId: string) {
-    const category = this.categories.find((c) => c._id === categoryId);
+    const category = this.categories().find((c) => c._id === categoryId);
     return category ? category.name : categoryId;
   }
 
@@ -52,15 +54,15 @@ export class Productadminlist implements OnInit {
   }
 
   deleteProduct(product: IProduct) {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     if (!confirm(`Delete product "${product.name}"? (soft delete)`)) return;
     this._productService.deleteProduct(product._id).subscribe({
       next: (res) => {
-        this.successMessage = res.message;
+        this.successMessage.set(res.message);
         this.load();
       },
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

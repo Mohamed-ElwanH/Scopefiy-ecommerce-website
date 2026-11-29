@@ -16,6 +16,13 @@ export class ProductService {
   getAllProducts() {
     return this._http.get<IProductsResponse>(this.apiURL);
   }
+  //admin-only: unfiltered list and by-id (server M1 endpoints)
+  getAllProductsAdmin() {
+    return this._http.get<IProductsResponse>(this.apiURL + '/all');
+  }
+  getProductByIdAdmin(id: string) {
+    return this._http.get<IProductResponse>(this.apiURL + `/id/${id}`);
+  }
   getProductBySlug(slug: string) {
     return this._http.get<IProductResponse>(this.apiURL + `/${slug}`);
   }

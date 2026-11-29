@@ -16,6 +16,10 @@ export class SubCategoryService {
   getAllSubCategories() {
     return this._http.get<ISubCategoriesResponse>(this.apiURL);
   }
+  //admin-only: unfiltered list, includes deleted/inactive (server M1)
+  getAllSubCategoriesAdmin() {
+    return this._http.get<ISubCategoriesResponse>(this.apiURL + '/all');
+  }
   getSubCategoryBySlug(slug: string) {
     return this._http.get<ISubCategoryResponse>(this.apiURL + `/${slug}`);
   }

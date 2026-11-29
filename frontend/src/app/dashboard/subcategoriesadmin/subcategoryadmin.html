@@ -1,13 +1,13 @@
 <h1>Subcategories</h1>
 
-@if (successMessage) {
-  <p class="alert alert-success">{{ successMessage }}</p>
+@if (successMessage()) {
+  <p class="alert alert-success">{{ successMessage() }}</p>
 }
-@if (errorMessage) {
-  <p class="alert alert-danger">{{ errorMessage }}</p>
+@if (errorMessage()) {
+  <p class="alert alert-danger">{{ errorMessage() }}</p>
 }
 
-<h3>{{ editingId ? 'Edit subcategory' : 'Add subcategory' }}</h3>
+<h3> {{ editingId() ? 'Edit subcategory' : 'Add subcategory' }}</h3>
 <form [formGroup]="form" (ngSubmit)="submit()">
   <div class="form-field">
     <label>Name</label>
@@ -21,21 +21,21 @@
     <label>Category</label>
     <select formControlName="category" required>
       <option value="" disabled>Select category</option>
-      @for (category of categories; track category) {
+      @for (category of categories(); track category._id) {
         <option [value]="category._id">{{ category.name }}</option>
       }
     </select>
   </div>
-  @if (editingId) {
+  @if (editingId()) {
     <label style="font-weight: 400">
       <input type="checkbox" formControlName="isActive" /> Active (visible in
       store navigation)
     </label>
   }
   <button type="submit" class="btn btn-primary">
-    {{ editingId ? 'Save' : 'Create' }}
+     {{ editingId() ? 'Save' : 'Create' }}
   </button>
-  @if (editingId) {
+  @if (editingId()) {
     <button type="button" class="btn" (click)="cancelEdit()">Cancel</button>
   }
 </form>
@@ -52,7 +52,7 @@
     </tr>
   </thead>
   <tbody>
-    @for (subCategory of subCategories; track subCategory) {
+    @for (subCategory of subCategories(); track subCategory._id) {
       <tr>
         <td>{{ subCategory.name }}</td>
         <td>{{ subCategory.slug }}</td>

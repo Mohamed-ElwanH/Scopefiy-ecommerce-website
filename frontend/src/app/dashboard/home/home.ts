@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { DecimalPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ReportService } from '../../core/services/report-service';
@@ -17,21 +17,22 @@ export class Home implements OnInit {
     private _reportService: ReportService,
     private _orderService: OrderService,
   ) {}
-  report: ISalesReport | null = null;
-  recentOrders: IOrder[] = [];
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  report = signal<ISalesReport | null>(null);
+  recentOrders = signal<IOrder[]>([]);
 
   ngOnInit(): void {
     this._reportService.getSalesReport().subscribe({
-      next: (res) => (this.report = res.data),
+      next: (res) => this.report.set(res.data),
       error: (err) => console.log(err),
     });
     this._orderService.getAllOrdersHistory().subscribe({
-      next: (res) => (this.recentOrders = res.data.slice(-5).reverse()),
+      next: (res) => this.recentOrders.set(res.data.slice(-5).reverse()),
       error: (err) => console.log(err),
     });
   }
 
   get stats() {
-    return this.report?.overallStats?.[0];
+    return this.report()?.overallStats?.[0];
   }
 }

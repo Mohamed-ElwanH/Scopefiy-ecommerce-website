@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product-service';
@@ -24,10 +24,11 @@ export class Productform implements OnInit {
     private _activeRoute: ActivatedRoute,
   ) {}
 
-  categories: ICategory[] = [];
-  subCategories: ISubCategory[] = [];
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  categories = signal<ICategory[]>([]);
+  subCategories = signal<ISubCategory[]>([]);
   editingId: string | null = null;
-  errorMessage = '';
+  errorMessage = signal('');
   selectedImages: File[] = [];
 
   productForm = new FormGroup({
@@ -42,15 +43,16 @@ export class Productform implements OnInit {
     isTopSale: new FormControl(false),
     isNewArrival: new FormControl(false),
   });
-  selectedSubCategories: string[] = [];
+  selectedSubCategories = signal<string[]>([]);
 
   ngOnInit(): void {
-    this._categoryService.getAllCategories().subscribe({
-      next: (res) => (this.categories = res.data),
+    //admin forms need the unfiltered lists (incl. inactive/deleted)
+    this._categoryService.getAllCategoriesAdmin().subscribe({
+      next: (res) => this.categories.set(res.data),
       error: (err) => console.log(err),
     });
-    this._subCategoryService.getAllSubCategories().subscribe({
-      next: (res) => (this.subCategories = res.data),
+    this._subCategoryService.getAllSubCategoriesAdmin().subscribe({
+      next: (res) => this.subCategories.set(res.data),
       error: (err) => console.log(err),
     });
 
@@ -58,12 +60,13 @@ export class Productform implements OnInit {
     const id = this._activeRoute.snapshot.paramMap.get('id');
     if (id) {
       this.editingId = id;
-      this._productService.getProductById(id).subscribe({
+      //admin by-id: works for deleted/inactive products too
+      this._productService.getProductByIdAdmin(id).subscribe({
         next: (res) => {
           if (res.data) this.fillFrom(res.data);
-          else this.errorMessage = 'Product not found';
+          else this.errorMessage.set('Product not found');
         },
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
     }
   }
@@ -81,7 +84,7 @@ export class Productform implements OnInit {
       isTopSale: product.isTopSale,
       isNewArrival: product.isNewArrival,
     });
-    this.selectedSubCategories = product.subCategory || [];
+    this.selectedSubCategories.set(product.subCategory || []);
   }
 
   onImagesChange(e: any) {
@@ -95,11 +98,11 @@ export class Productform implements OnInit {
   }
 
   toggleSub(subId: string, checked: boolean) {
-    if (checked && !this.selectedSubCategories.includes(subId)) {
-      this.selectedSubCategories = [...this.selectedSubCategories, subId];
+    if (checked && !this.selectedSubCategories().includes(subId)) {
+      this.selectedSubCategories.update((ids) => [...ids, subId]);
     } else if (!checked) {
-      this.selectedSubCategories = this.selectedSubCategories.filter(
-        (id) => id !== subId,
+      this.selectedSubCategories.update((ids) =>
+        ids.filter((id) => id !== subId),
       );
     }
   }
@@ -107,7 +110,7 @@ export class Productform implements OnInit {
   get subCategoriesOfSelectedCategory() {
     const category = this.productForm.value.category;
     if (!category) return [];
-    return this.subCategories.filter((s) => s.category === category);
+    return this.subCategories().filter((s) => s.category === category);
   }
 
   //keep the slug in sync with the name unless the user typed one
@@ -121,18 +124,18 @@ export class Productform implements OnInit {
   }
 
   submit() {
-    this.errorMessage = '';
+    this.errorMessage.set('');
     const v: any = this.productForm.value;
     if (this.editingId) {
       //PUT /product/:id is JSON only (no upload middleware on that route)
       this._productService
         .updateProduct(this.editingId, {
           ...v,
-          subCategory: this.selectedSubCategories,
+          subCategory: this.selectedSubCategories(),
         })
         .subscribe({
           next: () => this._router.navigate(['/dashboard/products']),
-          error: (err) => (this.errorMessage = getApiError(err)),
+          error: (err) => this.errorMessage.set(getApiError(err)),
         });
     } else {
       //POST /product is multipart/form-data with an "images" file array
@@ -143,7 +146,7 @@ export class Productform implements OnInit {
       formData.append('stock', String(v.stock));
       formData.append('category', v.category || '');
       formData.append('slug', v.slug || '');
-      for (const subId of this.selectedSubCategories) {
+      for (const subId of this.selectedSubCategories()) {
         formData.append('subCategory', subId);
       }
       for (const file of this.selectedImages) {
@@ -151,7 +154,7 @@ export class Productform implements OnInit {
       }
       this._productService.createProduct(formData).subscribe({
         next: () => this._router.navigate(['/dashboard/products']),
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
     }
   }

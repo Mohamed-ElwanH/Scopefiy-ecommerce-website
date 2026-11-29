@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { SubCategoryService } from '../../core/services/subCategory-service';
 import { CategoryService } from '../../core/services/category-service';
@@ -17,11 +17,12 @@ export class Subcategoryadmin implements OnInit {
     private _subCategoryService: SubCategoryService,
     private _categoryService: CategoryService,
   ) {}
-  subCategories: ISubCategory[] = [];
-  categories: ICategory[] = [];
-  errorMessage = '';
-  successMessage = '';
-  editingId: string | null = null;
+  //signals: in a zoneless app, subscribe() writes must schedule CD themselves
+  subCategories = signal<ISubCategory[]>([]);
+  categories = signal<ICategory[]>([]);
+  errorMessage = signal('');
+  successMessage = signal('');
+  editingId = signal<string | null>(null);
   form = new FormGroup({
     name: new FormControl(''),
     slug: new FormControl(''),
@@ -31,41 +32,45 @@ export class Subcategoryadmin implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this._categoryService.getAllCategories().subscribe({
-      next: (res) => (this.categories = res.data),
+    //admin form needs the unfiltered category list
+    this._categoryService.getAllCategoriesAdmin().subscribe({
+      next: (res) => this.categories.set(res.data),
       error: (err) => console.log(err),
     });
   }
 
   load() {
-    this._subCategoryService.getAllSubCategories().subscribe({
-      next: (res) => (this.subCategories = res.data),
-      error: (err) => (this.errorMessage = getApiError(err)),
+    //admin list: unfiltered so deleted/inactive subcategories stay manageable
+    this._subCategoryService.getAllSubCategoriesAdmin().subscribe({
+      next: (res) => this.subCategories.set(res.data),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 
   categoryName(categoryId: string) {
-    const category = this.categories.find((c) => c._id === categoryId);
+    const category = this.categories().find((c) => c._id === categoryId);
     return category ? category.name : categoryId;
   }
 
   submit() {
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.errorMessage.set('');
+    this.successMessage.set('');
     const v: any = this.form.value;
-    if (this.editingId) {
-      this._subCategoryService.updateSubCategory(this.editingId, v).subscribe({
-        next: (res) => {
-          this.successMessage = res.message;
-          this.cancelEdit();
-          this.load();
-        },
-        error: (err) => (this.errorMessage = getApiError(err)),
-      });
+    if (this.editingId()) {
+      this._subCategoryService
+        .updateSubCategory(this.editingId()!, v)
+        .subscribe({
+          next: (res) => {
+            this.successMessage.set(res.message);
+            this.cancelEdit();
+            this.load();
+          },
+          error: (err) => this.errorMessage.set(getApiError(err)),
+        });
     } else {
       this._subCategoryService.createSubCategory(v).subscribe({
         next: (res) => {
-          this.successMessage = res.message;
+          this.successMessage.set(res.message);
           this.form.setValue({
             name: '',
             slug: '',
@@ -74,13 +79,13 @@ export class Subcategoryadmin implements OnInit {
           });
           this.load();
         },
-        error: (err) => (this.errorMessage = getApiError(err)),
+        error: (err) => this.errorMessage.set(getApiError(err)),
       });
     }
   }
 
   startEdit(subCategory: ISubCategory) {
-    this.editingId = subCategory._id;
+    this.editingId.set(subCategory._id);
     this.form.setValue({
       name: subCategory.name,
       slug: subCategory.slug,
@@ -90,19 +95,19 @@ export class Subcategoryadmin implements OnInit {
   }
 
   cancelEdit() {
-    this.editingId = null;
+    this.editingId.set(null);
     this.form.setValue({ name: '', slug: '', category: '', isActive: true });
   }
 
   deleteSubCategory(subCategory: ISubCategory) {
-    this.errorMessage = '';
+    this.errorMessage.set('');
     if (!confirm(`Delete subcategory "${subCategory.name}"? (soft delete)`)) return;
     this._subCategoryService.deleteSubCategory(subCategory._id).subscribe({
       next: (res) => {
-        this.successMessage = res.message;
+        this.successMessage.set(res.message);
         this.load();
       },
-      error: (err) => (this.errorMessage = getApiError(err)),
+      error: (err) => this.errorMessage.set(getApiError(err)),
     });
   }
 }

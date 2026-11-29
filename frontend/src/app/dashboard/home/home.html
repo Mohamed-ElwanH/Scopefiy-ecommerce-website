@@ -21,7 +21,7 @@
   <a routerLink="/dashboard/sales-report" class="btn">Sales report</a>
 </div>
 
-@if (recentOrders.length) {
+@if (recentOrders().length) {
   <h2>Recent orders</h2>
   <table>
     <thead>
@@ -34,7 +34,7 @@
       </tr>
     </thead>
     <tbody>
-      @for (order of recentOrders; track order) {
+      @for (order of recentOrders(); track order._id) {
         <tr>
           <td>{{ order._id.slice(-6) }}</td>
           <td>{{ order.user?.name }}</td>
