@@ -44,6 +44,33 @@
   color: var(--accent);
 }
 
+.social-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.social-btn {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  transition:
+    border-color var(--speed) ease,
+    color var(--speed) ease;
+}
+
+.social-btn:hover,
+.social-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .footer-divider {
   width: 64px;
   border-top: 1px solid var(--border);

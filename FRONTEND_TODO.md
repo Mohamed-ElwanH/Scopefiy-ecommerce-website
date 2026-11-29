@@ -8,7 +8,6 @@
 - L3 (POST /api/order): "Cart is empty" is now 409 {error} (was 400 {message}); out-of-stock and unavailable-product errors are now 409 (was 500). Frontend must stop expecting the old 400 {message} shape for empty cart and handle 409 business errors without redirecting to /login.
 - L7 (GET /api/reports/sales): invalid startDate/endDate query values now return 400 (previously silently empty report); endDate is inclusive of the whole day.
 - L2 (POST /api/auth/login): invalid credentials now return 401 {error: "Invalid username or password"} (was 404 with a bare string body); missing/non-string name or password returns 400. Frontend must check for 401 instead of 404 and read the error from the object. errorInterceptor must not redirect on a 401 from a URL containing /login — ✅ DONE (frontend F2).
-- M6 (POST /api/product): now 400 "Price must be a non-negative number" for missing/invalid/negative price and 400 for missing/invalid/nonexistent category. Admin product form should surface these and validate price client-side.
 - L6 (confirm price change): returns 404 for deleted/inactive product.
 - F19 (frontend review): app is zoneless (no zone.js polyfill, Angular 22 default) — plain fields written inside subscribe() never rendered. Converted all async data fields app-wide (admin + public components) to signals with track *_id in @for. New UI work must use signals for subscribe-driven state.
 - DESIGN (final): brand "Scopefiy" (SCOPEFIY wordmark: serif, uppercase, 0.2em letter-spacing).
