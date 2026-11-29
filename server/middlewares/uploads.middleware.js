@@ -11,14 +11,19 @@ const fileFilter = (req, file, cb) => {
     }
     cb(null,true); //true means pass to the next step
 } 
-const storage = multer.diskStorage({
-    destination:(req,file,cb)=>{
-        cb(null,'uploads')
-    },
-    filename:(req,file,cb)=>{
-        cb(null, Date.now() +'_' +  file.originalname)
-    }
-})
+//Vercel's filesystem is read-only (except /tmp): files parsed into memory
+//there and rejected before any controller; local runs keep server/uploads
+const isVercel = !!process.env.VERCEL
+const storage = isVercel
+    ? multer.memoryStorage()
+    : multer.diskStorage({
+        destination:(req,file,cb)=>{
+            cb(null,'uploads')
+        },
+        filename:(req,file,cb)=>{
+            cb(null, Date.now() +'_' +  file.originalname)
+        }
+    })
 
 const MB = 1024 * 1024 //magic number
 
@@ -26,4 +31,12 @@ const upload = multer({
     storage, fileFilter, limits:{fileSize:MB*2} //max file size in bytes
 })
 
-module.exports = {upload}
+//runs after multer: on Vercel any real file upload is refused with 501
+const rejectUploads = (req, res, next) => {
+    if (isVercel && req.files && req.files.length) {
+        return res.status(501).json({ error: 'Image upload is disabled in this deployment' })
+    }
+    next()
+}
+
+module.exports = {upload, rejectUploads}

@@ -11,7 +11,7 @@ const {
   deleteProduct,
 } = require("../controllers/product.controller");
 const { authorize } = require("../middlewares/role.middlewares");
-const { upload } = require("../middlewares/uploads.middleware");
+const { upload, rejectUploads } = require("../middlewares/uploads.middleware");
 const router = express.Router();
 
 router.get("/all", authenticate, authorize("admin"), getAllProductsAdmin);
@@ -24,6 +24,7 @@ router.post(
   authenticate,
   authorize("admin"),
   upload.array("images"),
+  rejectUploads,
   createProduct,
 );
 router.put(
@@ -31,6 +32,7 @@ router.put(
   authenticate,
   authorize("admin"),
   upload.array("images"),
+  rejectUploads,
   updateProduct,
 );
 router.delete("/:id", authenticate, authorize("admin"), deleteProduct);
