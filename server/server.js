@@ -40,7 +40,6 @@ app.use(
   }),
 );
 
-connectDB();
 app.use(express.json());
 //serve uploaded product images (multer writes them into server/uploads)
 app.use("/uploads", express.static(path.join(__dirname, "uploads")));
@@ -83,6 +82,12 @@ app.use((err, req, res, next) => {
     status = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
   res.status(status).json({ error: err.message });
 });
-//listen
-const PORT = process.env.PORT;
-app.listen(PORT, (_) => console.log(`Server started at port: ${PORT}`));
+//local/Render-style entrypoint: connect + listen only when run directly
+//(Vercel's api/index.js imports app without listening)
+if (require.main === module) {
+  connectDB();
+  const PORT = process.env.PORT;
+  app.listen(PORT, (_) => console.log(`Server started at port: ${PORT}`));
+}
+
+module.exports = app;
