@@ -50,7 +50,8 @@ export class Productdetails implements OnInit {
           this.myProduct.set(res.data);
           this.loadRelated();
         },
-        error: (err) => console.log(err),
+        //null shows the template's "Product not found" state
+        error: () => this.myProduct.set(null),
       });
     });
   }

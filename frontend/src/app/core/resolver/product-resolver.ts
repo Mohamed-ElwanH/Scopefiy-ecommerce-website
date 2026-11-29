@@ -9,7 +9,7 @@ import {
 } from '@angular/router';
 import { IProduct, IProductResponse } from '../models/product.model';
 import { ProductService } from '../services/product-service';
-import { of } from 'rxjs';
+import { catchError, of } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,12 @@ export class ProductResolver implements Resolve<IProductResponse | null> {
   ): MaybeAsync<IProductResponse | RedirectCommand | null> {
     const slug = route.paramMap.get('slug');
     if (slug) {
-      return this._productService.getProductBySlug(slug);
+      return this._productService.getProductBySlug(slug).pipe(
+        //bad/deleted slug: the 404 must not silently cancel the navigation
+        catchError(() =>
+          of(new RedirectCommand(this._router.parseUrl('/not-found'))),
+        ),
+      );
     }
     this._router.navigate(['products-list']);
     return of(null) //returns null in an observable

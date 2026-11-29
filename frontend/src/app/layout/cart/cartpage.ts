@@ -66,6 +66,7 @@ export class Cartpage implements OnInit {
   }
 
   changeQuantity(item: ICartItem, e: any) {
+    this.errorMessage.set('');
     let raw = Number(e.target.value);
     //whole numbers only; snap the input back on invalid values
     if (!Number.isInteger(raw) || raw < 1) {
@@ -90,6 +91,7 @@ export class Cartpage implements OnInit {
   }
 
   changeGuestQuantity(item: IGuestCartItem, e: any) {
+    this.errorMessage.set('');
     const raw = Number(e.target.value);
     if (!Number.isInteger(raw) || raw < 1) {
       this.errorMessage.set('Quantity must be a whole number of at least 1');

@@ -64,6 +64,7 @@ export const routes: Routes = [
       { path: 'policies', component: Policies },
       { path: 'shipping-costs', component: Shippingcosts },
       { path: 'signup', component: Signup, canDeactivate: [canDeactivateGuard] },
+      { path: 'not-found', component: Notfound }, //resolver error target
       { path: 'parent', component: Parent },
       { path: 'child', component: Child },
       { path: 'my-signals', component: Mysignal },
