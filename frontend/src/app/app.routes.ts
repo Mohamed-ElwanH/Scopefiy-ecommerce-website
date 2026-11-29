@@ -10,7 +10,7 @@ import { Notfound } from './shared/notfound/notfound';
 import { Productdetails } from './layout/productslist/productdetails/productdetails';
 import { Account } from './layout/account/account';
 import { adminGuard } from './core/guards/admin-guard';
-import { userGuard, userActivateGuard } from './core/guards/user-guard';
+import { userActivateGuard } from './core/guards/user-guard';
 import { Signup } from './layout/signup/signup';
 import { canDeactivateGuard } from './core/guards/can-deactivate-guard';
 import { Parent } from './layout/parent/parent';
@@ -91,8 +91,7 @@ export const routes: Routes = [
       {
         path: 'account',
         loadComponent: () => import('./layout/account/account').then((c) => c.Account),
-        canMatch: [userGuard],
-      }, //lazy loading a component
+      }, //lazy loading a component (adminGuard on /dashboard already gates it)
     ],
   },
   { path: '**', component: Notfound },

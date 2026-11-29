@@ -1,15 +1,4 @@
-import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../services/auth-service';
+import { CanActivateFn } from '@angular/router';
+import { requireRole } from './require-role';
 
-export const adminGuard: CanActivateFn = (route, state) => {
-  const _authService = inject(AuthService); //as you can't use the constructor to do dependency injection here
-  const _router  = inject(Router);
-  if (_authService.checkIfLoginWithRole() === 'admin') {
-    return true;
-  }
-  else{
-    _router.navigate(['/login'])
-    return false;
-  }
-};
+export const adminGuard: CanActivateFn = () => requireRole('admin');

@@ -5,6 +5,19 @@ import { UserService } from '../../core/services/user-service';
 import { IAddress } from '../../core/models/address.model';
 import { getApiError } from '../../core/utils/get-api-error';
 
+//one 9-field shape shared by the add and edit address forms
+const addressFormControls = () => ({
+  title: new FormControl(''),
+  street: new FormControl(''),
+  city: new FormControl(''),
+  area: new FormControl(''),
+  building: new FormControl(''),
+  floor: new FormControl(''),
+  apartment: new FormControl(''),
+  notes: new FormControl(''),
+  isDefault: new FormControl(false),
+});
+
 @Component({
   imports: [RouterLink, ReactiveFormsModule],
   selector: 'app-account',
@@ -21,29 +34,9 @@ export class Account implements OnInit {
   errorMessage = signal('');
   successMessage = signal('');
 
-  addForm = new FormGroup({
-    title: new FormControl(''),
-    street: new FormControl(''),
-    city: new FormControl(''),
-    area: new FormControl(''),
-    building: new FormControl(''),
-    floor: new FormControl(''),
-    apartment: new FormControl(''),
-    notes: new FormControl(''),
-    isDefault: new FormControl(false),
-  });
+  addForm = new FormGroup(addressFormControls());
   editingId = signal<string | null>(null);
-  editForm = new FormGroup({
-    title: new FormControl(''),
-    street: new FormControl(''),
-    city: new FormControl(''),
-    area: new FormControl(''),
-    building: new FormControl(''),
-    floor: new FormControl(''),
-    apartment: new FormControl(''),
-    notes: new FormControl(''),
-    isDefault: new FormControl(false),
-  });
+  editForm = new FormGroup(addressFormControls());
 
   ngOnInit(): void {
     this._userService.getMe().subscribe({
