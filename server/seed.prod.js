@@ -57,7 +57,7 @@ if (ADMIN_PASSWORD.length < 12) {
 }
 
 //insert each document only when its slug is missing (never overwrites)
-async function upsertBySlug(collection, docs) {
+async function upsertBySlug(db, collection, docs) {
   let inserted = 0;
   for (const doc of docs) {
     const result = await db
@@ -79,9 +79,9 @@ async function main() {
     products: products.length - visibleProducts.length,
   };
 
-  const categoryRes = await upsertBySlug("categories", activeCategories);
-  const subCategoryRes = await upsertBySlug("subcategories", activeSubCategories);
-  const productRes = await upsertBySlug("products", visibleProducts);
+  const categoryRes = await upsertBySlug(db, "categories", activeCategories);
+  const subCategoryRes = await upsertBySlug(db, "subcategories", activeSubCategories);
+  const productRes = await upsertBySlug(db, "products", visibleProducts);
 
   //exactly one admin: skipped when the name or email already exists
   const existingAdmin = await db.collection("users").findOne({
