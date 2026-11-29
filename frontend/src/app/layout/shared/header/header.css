@@ -7,7 +7,7 @@ nav {
   border-bottom: 1px solid var(--border);
 }
 
-/* top row: wordmark left, toggles right */
+/* ---- top row: wordmark | spacer | cart + auth | theme | hamburger ---- */
 .nav-bar {
   display: flex;
   align-items: center;
@@ -33,6 +33,36 @@ nav {
 
 .spacer {
   flex: 1;
+}
+
+.nav-auth {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-auth > a {
+  color: var(--ink);
+  padding: 6px 8px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition:
+    color var(--speed) ease,
+    border-color var(--speed) ease;
+}
+
+.nav-auth > a:hover {
+  color: var(--accent);
+}
+
+.nav-auth > a.active {
+  border-bottom-color: var(--accent);
+}
+
+.cart-link {
+  font-weight: 600;
 }
 
 /* theme + mobile menu toggles: flat square buttons */
@@ -62,24 +92,29 @@ nav {
   display: none;
 }
 
-/* link row */
+/* ---- second row: catalog links ---- */
+/* children stretch to the full row height, so the hover area of a
+   category reaches the bottom edge of the header and the mouse never
+   crosses a gap before entering the panel */
 .nav-links {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex-wrap: wrap;
-  gap: 4px;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px 10px;
+  padding: 0 24px;
 }
 
 .nav-links > a,
 .nav-dropdown > a {
+  display: flex;
+  align-items: center;
   color: var(--ink);
-  padding: 6px 10px;
+  padding: 10px 12px;
   font-size: 13px;
   letter-spacing: 0.04em;
   border-bottom: 2px solid transparent;
+  white-space: nowrap;
   transition:
     color var(--speed) ease,
     border-color var(--speed) ease;
@@ -96,21 +131,17 @@ nav {
   color: var(--ink);
 }
 
-.welcome {
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.cart-link {
-  font-weight: 600;
-}
-
-/* full-width flat dropdown panels, anchored to the whole header
-   (nav is position:sticky, so it is the containing block) */
 .nav-dropdown {
-  display: inline-block;
+  display: flex;
 }
 
+/* mobile-only auth block (inside the collapsed menu) */
+.mobile-auth {
+  display: none;
+}
+
+/* ---- full-width flat dropdown panels, anchored to the whole header
+   (nav is position:sticky, so it is the containing block) ---- */
 .dropdown-menu {
   display: none;
   position: absolute;
@@ -141,10 +172,14 @@ nav {
   color: var(--accent);
 }
 
-/* mobile: collapse the link row behind the menu button */
+/* ---- mobile: everything collapses into the hamburger ---- */
 @media (max-width: 768px) {
   .nav-bar {
     padding: 12px 16px;
+  }
+
+  .nav-auth {
+    display: none;
   }
 
   .menu-btn {
@@ -163,23 +198,45 @@ nav {
     display: flex;
   }
 
-  .nav-links .spacer {
-    display: none;
+  .nav-links > a,
+  .nav-dropdown > a {
+    border-bottom: none;
+    padding: 10px 0;
   }
 
-  /* panels become static blocks inside the open menu */
+  /* subcategories are always expanded inside the mobile menu */
   .dropdown-menu {
+    display: grid;
     position: static;
     border: none;
     border-left: 1px solid var(--border);
-    padding: 4px 0 4px 12px;
-    margin-left: 12px;
-  }
-
-  .nav-dropdown:hover .dropdown-menu,
-  .nav-dropdown:focus-within .dropdown-menu {
-    display: grid;
+    padding: 0 0 8px 12px;
+    margin: 0 0 8px 12px;
     grid-template-columns: 1fr;
     gap: 4px;
+  }
+
+  /* mobile-only auth block */
+  .mobile-auth {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .mobile-auth a {
+    color: var(--ink);
+    padding: 8px 0;
+    font-size: 14px;
+  }
+
+  .mobile-label {
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
   }
 }

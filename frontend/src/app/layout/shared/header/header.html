@@ -2,6 +2,24 @@
   <div class="nav-bar">
     <a routerLink="/home" class="wordmark">Scopefiy</a>
     <span class="spacer"></span>
+
+    <!-- auth / cart: desktop only (repeated inside the mobile menu) -->
+    <div class="nav-auth">
+      @if (cartCount() > 0) {
+        <a routerLink="/cart" routerLinkActive="active" class="cart-link">Cart ({{ cartCount() }})</a>
+      } @else {
+        <a routerLink="/cart" routerLinkActive="active" class="cart-link">Cart</a>
+      }
+      @if (!name()) {
+        <a routerLink="/login" routerLinkActive="active">Login</a>
+        <a routerLink="/signup" routerLinkActive="active">Sign-up</a>
+      } @else {
+        <a routerLink="/account" routerLinkActive="active">My account</a>
+        <a routerLink="/my-orders" routerLinkActive="active">My orders</a>
+        <button type="button" class="btn btn-sm" (click)="logout()">Logout</button>
+      }
+    </div>
+
     <button
       type="button"
       class="theme-btn"
@@ -21,6 +39,7 @@
     </button>
   </div>
 
+  <!-- second row: catalog links (collapses into the mobile menu) -->
   <div class="nav-links" [class.open]="menuOpen()" (click)="closeMenu()">
     @for (category of categories(); track category._id) {
       <div class="nav-dropdown">
@@ -49,22 +68,22 @@
       <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
     }
 
-    <span class="spacer"></span>
-
-    @if (cartCount() > 0) {
-      <a routerLink="/cart" routerLinkActive="active" class="cart-link">Cart ({{ cartCount() }})</a>
-    } @else {
-      <a routerLink="/cart" routerLinkActive="active" class="cart-link">Cart</a>
-    }
-
-    @if (!name()) {
-      <a routerLink="/login" routerLinkActive="active">Login</a>
-      <a routerLink="/signup" routerLinkActive="active">Sign-up</a>
-    } @else {
-      <span class="welcome">Welcome {{ name() }}</span>
-      <a routerLink="/account" routerLinkActive="active">My account</a>
-      <a routerLink="/my-orders" routerLinkActive="active">My orders</a>
-      <button type="button" class="btn btn-sm" (click)="logout(); closeMenu()">Logout</button>
-    }
+    <!-- mobile-only cart/auth block -->
+    <div class="mobile-auth">
+      <span class="mobile-label">Account</span>
+      @if (cartCount() > 0) {
+        <a routerLink="/cart" class="cart-link">Cart ({{ cartCount() }})</a>
+      } @else {
+        <a routerLink="/cart" class="cart-link">Cart</a>
+      }
+      @if (!name()) {
+        <a routerLink="/login">Login</a>
+        <a routerLink="/signup">Sign-up</a>
+      } @else {
+        <a routerLink="/account">My account</a>
+        <a routerLink="/my-orders">My orders</a>
+        <button type="button" class="btn btn-sm" (click)="logout()">Logout</button>
+      }
+    </div>
   </div>
 </nav>

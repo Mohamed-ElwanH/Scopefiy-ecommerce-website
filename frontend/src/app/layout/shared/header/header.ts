@@ -1,9 +1,15 @@
-import { Component, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../../core/services/auth-service';
 import { CartService } from '../../../core/services/cart-service';
 import { CategoryService } from '../../../core/services/category-service';
 import { SubCategoryService } from '../../../core/services/subCategory-service';
+import { ThemeService } from '../../../core/services/theme-service';
 import { ICategory } from '../../../core/models/category.model';
 import { ISubCategory } from '../../../core/models/subCategory.model';
 
@@ -19,16 +25,8 @@ export class Header implements OnInit {
     private _cartService: CartService,
     private _categoryService: CategoryService,
     private _subCategoryService: SubCategoryService,
-  ) {
-    //apply the persisted theme before first paint (storage may be unavailable)
-    try {
-      const saved = localStorage.getItem('theme');
-      if (saved === 'dark' || saved === 'light') this.theme.set(saved);
-    } catch {
-      //keep the default light theme
-    }
-    document.documentElement.setAttribute('data-theme', this.theme());
-  }
+    private _themeService: ThemeService,
+  ) {}
   //signals: in a zoneless app, subscribe() writes must schedule CD themselves
   name = signal(''); //if name exists then there's someonelogged in and if not then not
   isAdmin = signal(false);
@@ -36,8 +34,25 @@ export class Header implements OnInit {
   //the navbar is generated from the active categories/subcategories
   categories = signal<ICategory[]>([]);
   subCategories = signal<ISubCategory[]>([]);
-  theme = signal<'light' | 'dark'>('light');
   menuOpen = signal(false);
+
+  //theme state lives in ThemeService (persisted, applied on <html>)
+  get theme() {
+    return this._themeService.theme;
+  }
+
+  toggleTheme() {
+    this._themeService.toggle();
+  }
+
+  //Escape closes the mobile menu and any focused dropdown panel
+  //(blurring the link ends :focus-within for keyboard users)
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.closeMenu();
+    const active = document.activeElement;
+    if (active instanceof HTMLElement) active.blur();
+  }
 
   ngOnInit(): void {
     this._authService.returnUserData().subscribe({
@@ -67,17 +82,6 @@ export class Header implements OnInit {
 
   subCategoriesOf(categoryId: string) {
     return this.subCategories().filter((s) => s.category === categoryId);
-  }
-
-  toggleTheme() {
-    const next = this.theme() === 'dark' ? 'light' : 'dark';
-    this.theme.set(next);
-    document.documentElement.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem('theme', next);
-    } catch {
-      //storage unavailable - the theme still applies for this session
-    }
   }
 
   toggleMenu() {

@@ -1,3 +1,140 @@
+/* editorial home: hero, hairline section heads, quote cards */
+
 section {
-  margin-bottom: 2rem;
+  margin-bottom: calc(10 * var(--space));
+}
+
+/* ---- hero ---- */
+.hero {
+  padding: calc(10 * var(--space)) 0 calc(8 * var(--space));
+  border-bottom: 1px solid var(--border);
+  margin-bottom: calc(8 * var(--space));
+}
+
+.hero h1 {
+  max-width: 720px;
+  margin-bottom: calc(2 * var(--space));
+}
+
+.hero-tagline {
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 560px;
+  margin-bottom: calc(6 * var(--space));
+}
+
+/* search: square input + square button in one row */
+.hero-search {
+  display: flex;
+  gap: 12px;
+  max-width: 560px;
+}
+
+.hero-search input {
+  flex: 1;
+}
+
+/* category shortcut chips: square, outlined */
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: calc(6 * var(--space));
+}
+
+.chip {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  transition:
+    border-color var(--speed) ease,
+    color var(--speed) ease;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- section headers: eyebrow + serif title, "View all" right ---- */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: calc(6 * var(--space));
+}
+
+.section-head h2 {
+  margin-bottom: 0;
+}
+
+.view-all {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+  white-space: nowrap;
+  transition:
+    color var(--speed) ease,
+    border-color var(--speed) ease;
+}
+
+.view-all:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---- testimonials: bordered quote cards ---- */
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: calc(4 * var(--space));
+}
+
+.quote-card {
+  margin: 0;
+  padding: calc(5 * var(--space));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.quote-message {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.quote-name {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* ---- responsive ---- */
+@media (max-width: 640px) {
+  .hero-search {
+    flex-direction: column;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
 }
