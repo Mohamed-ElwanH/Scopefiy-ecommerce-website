@@ -161,23 +161,9 @@
   margin-top: calc(2 * var(--space));
 }
 
-/* ---- related products ---- */
+/* ---- related products (section head lives in styles.css) ---- */
 .related {
   margin-top: calc(10 * var(--space));
-}
-
-.section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  margin-bottom: calc(6 * var(--space));
-}
-
-.section-head h2 {
-  margin-bottom: 0;
 }
 
 /* ---- responsive ---- */

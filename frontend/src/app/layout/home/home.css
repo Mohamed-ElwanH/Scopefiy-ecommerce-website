@@ -1,4 +1,4 @@
-/* editorial home: hero, hairline section heads, quote cards */
+/* editorial home: hero, quote cards (section heads live in styles.css) */
 
 section {
   margin-bottom: calc(10 * var(--space));
@@ -59,39 +59,6 @@ section {
 .chip:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-/* ---- section headers: eyebrow + serif title, "View all" right ---- */
-.section-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  margin-bottom: calc(6 * var(--space));
-}
-
-.section-head h2 {
-  margin-bottom: 0;
-}
-
-.view-all {
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-  border-bottom: 2px solid transparent;
-  padding-bottom: 2px;
-  white-space: nowrap;
-  transition:
-    color var(--speed) ease,
-    border-color var(--speed) ease;
-}
-
-.view-all:hover {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
 }
 
 /* ---- testimonials: bordered quote cards ---- */

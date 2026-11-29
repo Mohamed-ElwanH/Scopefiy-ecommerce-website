@@ -463,7 +463,99 @@ input[type='checkbox'] {
   text-underline-offset: 3px;
 }
 
+/* ---------- section headers: eyebrow + serif title, "View all" right ---------- */
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: calc(6 * var(--space));
+}
+
+.section-head h2 {
+  margin-bottom: 0;
+}
+
+.view-all {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  padding-bottom: 2px;
+  white-space: nowrap;
+  transition:
+    color var(--speed) ease,
+    border-color var(--speed) ease;
+}
+
+.view-all:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ---------- stat cards: bordered squares (dashboard) ---------- */
+.stats {
+  display: flex;
+  gap: calc(4 * var(--space));
+  flex-wrap: wrap;
+  margin-bottom: calc(6 * var(--space));
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(5 * var(--space)) calc(6 * var(--space));
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.stat span:not(.stat-value) {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- order cards: flat bordered blocks (store + dashboard) ---------- */
+.order {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: calc(4 * var(--space));
+  margin-bottom: calc(5 * var(--space));
+}
+
+.order .toolbar {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: calc(3 * var(--space));
+}
+
+.order table {
+  margin-bottom: calc(3 * var(--space));
+}
+
 /* ---------- responsive ---------- */
+@media (max-width: 768px) {
+  /* tables scroll inside themselves: no horizontal page scrollbar */
+  table {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   main {
     padding: 16px;
@@ -471,12 +563,5 @@ input[type='checkbox'] {
 
   .grid {
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  }
-
-  /* tables scroll inside themselves: no horizontal page scrollbar */
-  table {
-    display: block;
-    overflow-x: auto;
-    max-width: 100%;
   }
 }
